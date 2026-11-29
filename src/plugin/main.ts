@@ -1137,6 +1137,7 @@ const learnHost: LearnHost = {
     renderDownloads();
     scheduleBuild();
   },
+  stop: () => { if (track.playing) void setPlaying(false); },
   settings: () => settings,
   playing: () => track.playing,
   bypassed: () => track.bypass,
