@@ -11,6 +11,12 @@ Make an audio plugin in the browser, hear it, and download it.
 - An **instrument**: a polyphonic synth with 41 presets, played from an on-screen
   keyboard, your computer keyboard, a MIDI keyboard or a looping phrase.
 
+- **Learn**: ten short lessons (gain, distortion, filters, EQ, delay, reverb, compression,
+  a chain of effects, oscillators, filter and envelope). Each one works on a real device:
+  it asks you to press play, turn a dial into a range, pick a type, compare with Bypass,
+  add an effect or answer a question about what you heard, and lights up what to touch.
+  Each ends with the device you made, ready to download.
+
 Either one downloads as a **Max for Live device** (`.amxd`) for Ableton Live, or as a
 **VST3, CLAP or Audio Unit plugin** for any other host.
 
@@ -163,6 +169,7 @@ saved for Live, and the plugin is that patch compiled.
 | `src/plugin/fxgen.py` | The generator: settings to a Max patch |
 | `src/plugin/patchc.py` | The compiler: a Max patch to C++ |
 | `src/plugin/graphs.js`, `graph-view.ts`, `graph-max.js` | The pictures above the dials: what is drawn and what a drag does (one file, used by the page, the plugin's window and the Live device), and how the page and Max each draw it |
+| `src/plugin/lessons.ts`, `learn.ts` | Learn: the course and its checks, and the panel that draws a lesson |
 | `src/plugin/keys.ts` | Playing an instrument: the keyboard, MIDI, phrases |
 | `src/plugin/sounds.ts` | The sound library; most of it is computed in the browser |
 | `src/plugin/theme.ts` | Light and dark; the colours are variables at the top of `plugin.css` |

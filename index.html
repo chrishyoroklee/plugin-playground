@@ -30,6 +30,7 @@
     <div id="app">
       <header class="topbar">
         <div class="modes" role="tablist" aria-label="What to make">
+          <button id="mode-learn" type="button" role="tab" aria-selected="false" title="Short lessons on how effects and synths work, each ending with a plugin you made">Learn</button>
           <button id="mode-effect" type="button" role="tab" aria-selected="true" title="An audio effect: it changes the sound of a track">Effect</button>
           <button id="mode-instrument" type="button" role="tab" aria-selected="false" title="A MIDI instrument: a synth you play with notes">Instrument</button>
         </div>
@@ -138,6 +139,8 @@
             <button id="tab-presets" type="button" role="tab" aria-selected="true" aria-controls="pane-presets">Presets</button>
             <button id="tab-build" type="button" role="tab" aria-selected="false" aria-controls="pane-build">Customize</button>
           </div>
+
+          <div id="pane-learn" class="learn" role="tabpanel" aria-labelledby="mode-learn" hidden></div>
 
           <div id="pane-presets" role="tabpanel" aria-labelledby="tab-presets">
             <div id="sections" class="sections" role="radiogroup" aria-label="Effect"></div>

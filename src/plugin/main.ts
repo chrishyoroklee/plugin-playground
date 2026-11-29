@@ -24,6 +24,8 @@ import { DEVICE_HEIGHT, highlightPython, renderDevice, renderPatch } from './dev
 import { mountGraph, typeButtons, type GraphDial, type Live, type Mounted } from './graph-view';
 import { Keyboard, PHRASES, Sequencer } from './keys';
 import { mountTour } from './tour';
+import { mountLearn, type LearnHost } from './learn';
+import { lessonDevice, type Lesson } from './lessons';
 import { defaultsOf, pluginOfPreset, pluginOfSettings, pluginsOf, type Plugin } from './plugins';
 import {
   SCHEMA, decodeSettings, dialIndex, encodeSettings, kindOf, moduleSpec, normalize, presetsOf, themeOf, valuesOf,
@@ -71,6 +73,8 @@ let noteIn: MaxNode | undefined;
 const parked: Partial<Record<Kind, { settings: Settings; preset: string | undefined; plugin: string | undefined }>> = {};
 /** The Plugin Playground installer for each system, if this site was published with them. */
 let runtime: RuntimeFiles = {};
+/** Learn is open: the side panel is a lesson, and the device on the page is the lesson's. */
+let learning = false;
 // Last, because choosing the starting device also sets the preset and sample above.
 let settings: Settings = initialSettings();
 
@@ -126,6 +130,7 @@ function scheduleBuild(delay = 0): void {
   clearTimeout(scriptTimer);
   buildTimer = window.setTimeout(() => void build(), delay);
   syncHash();
+  learn.changed();
 }
 
 async function build(): Promise<void> {
@@ -194,6 +199,7 @@ async function apply(next: RunResult): Promise<void> {
   renderCheck(next);
   renderCode(next);
   renderHead();
+  learn.redrawn();
 }
 
 // The pictures above the dials. Each is joined to the dials that are playing, so
@@ -308,6 +314,7 @@ function dialMoved(module: string, param: string, value: number): void {
   store[param] = value;
   markCustom();
   syncHash();
+  learn.changed();
   // The sound already changed. Only the script and the check panel are stale, so refresh
   // those once the knob has come to rest, without touching the running patch.
   clearTimeout(scriptTimer);
@@ -351,8 +358,8 @@ const currentPlugin = (): Plugin | undefined => pluginOfSettings(kind(), setting
 function renderPresetBar(): void {
   const plugin = currentPlugin();
   const bar = $('preset-bar');
-  bar.hidden = !plugin;
-  if (!plugin) return;
+  bar.hidden = !plugin || learning;
+  if (!plugin || learning) return;
   const pick = $<HTMLSelectElement>('preset-pick');
   pick.replaceChildren();
   const option = (value: string, text: string): HTMLOptionElement => Object.assign(document.createElement('option'), { value, textContent: text });
@@ -1031,6 +1038,7 @@ function setEditing(on: boolean): void {
   if (on) setView('device');
   else { stopLinking(); closeMenu(editHost); }
   decorate($('device'), editHost, dialIndex(settings.motion));
+  learn.changed(); // a lesson that says to press Edit moves on to + Effect
 }
 
 function renderSide(): void {
@@ -1050,8 +1058,11 @@ function renderSide(): void {
 /** Show the page for the kind of device in `settings`: its tab, its controls, its way of being played. */
 function renderKind(): void {
   const instrument = kind() === 'instrument';
-  $('mode-effect').setAttribute('aria-selected', String(!instrument));
-  $('mode-instrument').setAttribute('aria-selected', String(instrument));
+  $('mode-effect').setAttribute('aria-selected', String(!learning && !instrument));
+  $('mode-instrument').setAttribute('aria-selected', String(!learning && instrument));
+  $('mode-learn').setAttribute('aria-selected', String(learning));
+  document.body.classList.toggle('is-learning', learning);
+  $('pane-learn').hidden = !learning;
   document.body.dataset.kind = kind();
   $('synth-group').hidden = !instrument;
   $('keybed').hidden = !instrument;
@@ -1061,14 +1072,23 @@ function renderKind(): void {
   $('btn-play').title = instrument ? 'Loop a phrase, so your hands are free for the dials' : '';
 }
 
-/** Switch tabs. Each kind keeps its own device, so coming back finds it as it was left. */
-async function setKind(next: Kind): Promise<void> {
-  if (next === kind()) return;
+/**
+ * Switch tabs. Each kind keeps its own device, so coming back finds it as it was left.
+ * Coming from Learn, the device that was parked when Learn opened comes back, unless
+ * `keepDevice` says to carry on with the lesson's.
+ */
+async function setKind(next: Kind, keepDevice = false): Promise<void> {
+  const fromLearn = learning;
+  if (!fromLearn && next === kind()) return;
+  learning = false;
+  if (fromLearn) learn.showMap(); // ends the lesson and puts out its lights
   await setPlaying(false);
   await quiet();
-  parked[kind()] = { settings, preset: activePreset, plugin: activePlugin };
+  if (!fromLearn) parked[kind()] = { settings, preset: activePreset, plugin: activePlugin };
   const back = parked[next];
-  if (back) {
+  if (keepDevice) {
+    // the lesson's device, as the learner left it
+  } else if (back) {
     settings = back.settings;
     activePreset = back.preset;
     activePlugin = back.plugin;
@@ -1083,6 +1103,57 @@ async function setKind(next: Kind): Promise<void> {
   renderDownloads();
   scheduleBuild();
 }
+
+// ── learn ───────────────────────────────────────────────────────────────────────
+
+/** Open Learn on its list of lessons. What was on the page is parked until Learn is left. */
+function startLearning(): void {
+  if (!learning) {
+    parked[kind()] = { settings, preset: activePreset, plugin: activePlugin };
+    learning = true;
+    renderKind();
+    renderHead();
+  }
+  learn.showMap();
+}
+
+const learnHost: LearnHost = {
+  async start(lesson: Lesson) {
+    await setPlaying(false);
+    await quiet();
+    if (editHost.editing()) setEditing(false);
+    setBypass(false);
+    settings = lessonDevice(lesson);
+    activePreset = undefined;
+    activePlugin = undefined;
+    customBuffer = undefined;
+    $('file-name').textContent = 'Your audio';
+    section = 'All';
+    if (kind() === 'instrument') track.clearBuffer();
+    else void chooseSample(lesson.sample);
+    setView('device');
+    renderKind();
+    renderSide();
+    renderDownloads();
+    scheduleBuild();
+  },
+  settings: () => settings,
+  playing: () => track.playing,
+  bypassed: () => track.bypass,
+  setSample(id) {
+    if (kind() === 'instrument') return;
+    customBuffer = undefined;
+    void chooseSample(id);
+  },
+  download() {
+    if ($('downloads').classList.contains('open')) return;
+    $('btn-download').click();
+  },
+  keep: () => void setKind(kind(), true),
+  editing: () => editHost.editing(),
+  get device() { return $('device'); },
+};
+const learn = mountLearn($('pane-learn'), learnHost);
 
 // ── playing an instrument ───────────────────────────────────────────────────────
 
@@ -1105,6 +1176,7 @@ async function listen(): Promise<void> {
   await engine.start();
   track.play();
   startScope();
+  learn.changed();
 }
 
 /** Let go of every key and switch the audio off. */
@@ -1203,6 +1275,14 @@ async function setPlaying(on: boolean): Promise<void> {
   btn.setAttribute('aria-pressed', String(on));
   btn.setAttribute('aria-label', on ? 'Stop' : 'Play');
   document.body.classList.toggle('is-playing', on);
+  learn.changed();
+}
+
+/** Bypass: the sound skips the device, to hear it with and without. */
+function setBypass(on: boolean): void {
+  track.bypass = on;
+  $('btn-bypass').setAttribute('aria-pressed', String(on));
+  $('stage').classList.toggle('is-bypassed', on);
 }
 
 // ── scope + meter ───────────────────────────────────────────────────────────────
@@ -1508,6 +1588,7 @@ function init(): void {
 
   $('mode-effect').addEventListener('click', () => void setKind('effect'));
   $('mode-instrument').addEventListener('click', () => void setKind('instrument'));
+  $('mode-learn').addEventListener('click', startLearning);
 
   // Playing an instrument: the phrase the play button loops, a MIDI keyboard, and A S D F.
   const phrase = $<HTMLSelectElement>('phrase');
@@ -1574,9 +1655,8 @@ function init(): void {
   const playing = (): boolean => (kind() === 'instrument' ? sequencer.playing : track.playing);
   $('btn-play').addEventListener('click', () => void setPlaying(!playing()));
   $('btn-bypass').addEventListener('click', () => {
-    track.bypass = !track.bypass;
-    $('btn-bypass').setAttribute('aria-pressed', String(track.bypass));
-    $('stage').classList.toggle('is-bypassed', track.bypass);
+    setBypass(!track.bypass);
+    learn.bypassPressed();
   });
   $('file').addEventListener('change', () => {
     const file = $<HTMLInputElement>('file').files?.[0];

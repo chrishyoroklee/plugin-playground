@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **New**: Learn, a third tab beside Effect and Instrument. Ten short lessons, from gain to
+  a synth's envelope, each on a real device: the step lights up the dial or button it is
+  about and ticks itself off when you have done it, with a question now and then. Every
+  lesson ends with the plugin you made, to download or keep editing. Progress stays in
+  this browser.
 - **Fixed**: an effect plugin was offered only on stereo tracks, so Logic Pro did not list it
   on an audio track, which is mono when it is made. Effects now take mono in and out, and
   mono in with stereo out, as well as stereo. Instruments are unchanged.
