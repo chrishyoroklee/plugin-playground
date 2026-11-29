@@ -51,22 +51,26 @@
             <button id="btn-help" class="btn ghost icon" type="button" aria-label="Help, privacy and feedback" aria-expanded="false" aria-controls="help-pop">
               <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.2 6.3a1.9 1.9 0 113 1.5c-.7.5-1.2.9-1.2 1.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg>
             </button>
-            <div id="help-pop" class="popover" role="region" aria-labelledby="use-h">
-              <h2 id="use-h">Use it in Ableton Live</h2>
+            <div id="help-pop" class="popover help-pop" role="region" aria-labelledby="use-h">
+              <h2 id="use-h">Use it in your DAW</h2>
               <ol class="steps">
-                <li>Press <b>Download</b> and take the Max for Live device.</li>
-                <li>Drag the file onto a track in Live (Suite, or Standard with Max for Live): an audio track for an effect, a MIDI track for an instrument.</li>
-                <li>Every dial here is a Live parameter: automate it, map it, save it with your set.</li>
+                <li><b>Press Download.</b> Take the plugin for Logic, FL Studio, Reaper and any other DAW, or the Max for Live device for Ableton.</li>
+                <li><b>Put it on a track.</b> The plugin installs itself into every DAW. The Max for Live device is dragged onto a track in Live (Suite, or Standard with Max for Live): an audio track for an effect, a MIDI track for an instrument.</li>
+                <li><b>Every dial is a parameter.</b> Automate it, map it, save it with your project.</li>
               </ol>
-              <p class="muted small">For Logic, FL Studio, Reaper and other DAWs, Download also gives it as a plugin: VST3, CLAP or Audio Unit.</p>
               <button id="btn-tour" class="btn tour-again" type="button">Show the quick tour</button>
-              <p class="muted small">What you hear is checked against Max itself: the filter, the distortions, the delay, the flanger and the reverb match a Max 9 render to the last bit. The chorus and tremolo differ only in where their sweep starts, and the crusher at low rates in which samples it holds.</p>
-              <h3>Privacy</h3>
-              <p class="muted small">There is no account, no tracking and no cookie. Everything you make stays in this browser. To run, the page fetches Python from jsDelivr and one package from PyPI. Describe it, with your own key, sends what you type to Anthropic; nothing else you do leaves your computer.</p>
-              <p class="muted small">
-                This is a beta. If something breaks or sounds wrong,
-                <a href="https://github.com/chrishyoroklee/plugin-playground/issues/new?template=problem.yml" target="_blank" rel="noopener">tell us on GitHub</a>.
-              </p>
+              <details class="help-more">
+                <summary>How close is it to Max?</summary>
+                <p>What you hear is checked against Max itself: the filter, the distortions, the delay, the flanger and the reverb match a Max 9 render to the last bit. The chorus and tremolo differ only in where their sweep starts, and the crusher at low rates in which samples it holds.</p>
+              </details>
+              <details class="help-more">
+                <summary>Privacy</summary>
+                <p>There is no account, no tracking and no cookie. Everything you make stays in this browser. To run, the page fetches Python from jsDelivr and one package from PyPI. Describe it, with your own key, sends what you type to Anthropic; nothing else you do leaves your computer.</p>
+              </details>
+              <a class="help-feedback" href="https://github.com/chrishyoroklee/plugin-playground/issues/new?template=problem.yml" target="_blank" rel="noopener">
+                <b>Something broken or sounding wrong?</b>
+                <span>This is a beta. Tell us on GitHub.</span>
+              </a>
               <p class="muted small foot">
                 <span id="app-version"></span>.
                 Open source (<a href="https://github.com/chrishyoroklee/plugin-playground" target="_blank" rel="noopener">code</a>, <a href="https://github.com/chrishyoroklee/plugin-playground/blob/main/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">licences</a>), built on <a href="https://github.com/Barnard-PL-Labs/MaxPyLang" target="_blank" rel="noopener">MaxPyLang</a>.

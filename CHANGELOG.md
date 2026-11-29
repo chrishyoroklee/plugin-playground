@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Changed**: Help is three numbered steps, the quick tour, and two sections that open
+  (how close it is to Max, and privacy), with a card to report a problem. The Edit menus
+  have larger names and a line of help each. The stage is a dotted canvas. The tour's
+  headings are larger. On a phone, Edit and the view sit on one row under the name, the
+  stage is shorter, and the transport fits on one line.
+- **Fixed**: while Python was starting, the words saying so were hidden behind the empty
+  device frame; only a spinner showed. They are shown now, and the frame waits for a device.
 - **Changed**: the page's look. Words are in the sans and in sentence case, with the mono
   kept for numbers, code and the device itself; tabs show the chosen one raised, not filled
   black; buttons stand on an edge they press down onto, and Download is in the accent; the

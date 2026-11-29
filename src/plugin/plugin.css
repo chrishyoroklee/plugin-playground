@@ -339,7 +339,9 @@ code { font-family: var(--mono); font-size: 0.92em; }
 /* The stage takes all the height the column has left: the device is the page. */
 .stage {
   position: relative; flex: 1 1 0; min-height: 340px;
-  border-radius: 18px; border: 1px solid var(--line); background: var(--stage);
+  border-radius: 20px; border: 1.5px solid var(--line); background: var(--stage);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 11%, transparent) 1px, transparent 1.4px);
+  background-size: 20px 20px; background-position: 10px 10px;
   overflow: hidden; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 .stage > * { grid-area: 1 / 1; }
@@ -398,10 +400,17 @@ code { font-family: var(--mono); font-size: 0.92em; }
 .pv-port { fill: var(--patch-cord); }
 .pv-port.is-signal { fill: var(--accent); }
 
-.boot { place-self: center; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px; }
-.boot p { font-size: 15px; font-weight: 550; }
-.boot small { color: var(--dim); font-size: 12.5px; }
-.boot-ring { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line-2); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+.boot {
+  position: relative; z-index: 3; place-self: center; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  max-width: 340px; padding: 28px 30px; border-radius: 20px;
+  background: var(--panel); border: 1.5px solid var(--line); border-bottom-width: 4px;
+}
+.boot p { margin-top: 6px; font-size: 16px; font-weight: 700; }
+.boot small { color: var(--dim); font-size: 13px; line-height: 1.45; }
+.boot-ring { width: 38px; height: 38px; border-radius: 50%; border: 4px solid var(--well); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+/* Until the first device is built there is nothing to frame. */
+.device-wrap:has(~ .boot:not([hidden])) { visibility: hidden; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* transport */
@@ -503,11 +512,29 @@ code { font-family: var(--mono); font-size: 0.92em; }
 .popover .foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 
 /* help: the Ableton steps, behind the question mark. Hovering or focusing it peeks too. */
-.help .btn { border-radius: 50%; }
+#btn-help { border-radius: 50%; }
 .help:hover .popover, .help:focus-within .popover { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.steps { padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); font-size: 13px; margin-bottom: 10px; }
-.steps b { color: var(--ink); font-weight: 600; }
-.help .popover p + p { margin-top: 7px; }
+.help-pop { width: min(380px, calc(100vw - 24px)); }
+.steps { list-style: none; counter-reset: step; padding: 0; display: grid; gap: 12px; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
+.steps li { counter-increment: step; position: relative; padding-left: 38px; min-height: 26px; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 13px; box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 70%, #000);
+}
+.steps b { display: block; color: var(--ink); font-weight: 700; }
+.help-more { border-top: 1px solid var(--line); }
+.help-more summary { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; cursor: pointer; list-style: none; font-weight: 650; font-size: 13.5px; }
+.help-more summary::-webkit-details-marker { display: none; }
+.help-more summary::after { content: ''; width: 7px; height: 7px; margin-right: 4px; border-right: 2px solid var(--dim); border-bottom: 2px solid var(--dim); transform: rotate(45deg); transition: transform 0.15s; }
+.help-more[open] summary::after { transform: rotate(-135deg); }
+.help-more p { padding-bottom: 12px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.help-feedback {
+  display: grid; gap: 1px; margin-top: 6px; padding: 12px 14px; border-radius: 14px; text-decoration: none;
+  border: 1.5px solid var(--line-2); border-bottom-width: 3px; background: var(--panel-2); color: var(--ink);
+}
+.help-feedback:hover { border-color: var(--accent); color: var(--ink); }
+.help-feedback b { font-size: 13.5px; font-weight: 700; }
+.help-feedback span { font-size: 12.5px; color: var(--dim); }
 
 /* settings */
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -624,7 +651,9 @@ button.dl:hover { background: var(--raise); border-color: var(--accent); }
   .transport { flex-wrap: wrap; border-radius: 22px; }
   .popover { position: fixed; top: 56px; left: 12px; right: 12px; width: auto; margin-top: 4px; }
   .library .popover { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; margin: 0; } /* a sheet over the transport */
-  .stage-head { flex-direction: column; align-items: flex-start; }
+  .stage-head { flex-wrap: wrap; row-gap: 10px; }
+  .stage-head > div:first-child { flex: 1 0 100%; }
+  .stage-head .btn.toggle { margin-left: auto; }
 }
 
 @media (max-width: 520px) {
@@ -638,6 +667,14 @@ button.dl:hover { background: var(--raise); border-color: var(--accent); }
   .key.outer { display: none; }                 /* three octaves, so a finger can find a key */
   .transport-right { flex: 1 0 100%; justify-content: space-between; } /* bypass and the meter get their own line */ /* the download button keeps its arrow */
   .topbar .btn.icon { width: 30px; padding: 0; }
+  .stage { min-height: 250px; }
+  .device-wrap { padding: 40px 12px 52px; }
+  .samples .label { display: none; }
+  .samples { flex-wrap: nowrap; }
+  /* your own audio as its arrow alone; its title still says what it does */
+  .chip.upload { padding: 0 11px; }
+  .chip.upload span { display: none; }
+  .stage-head h1 { font-size: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -717,11 +754,12 @@ button.dl:hover { background: var(--raise); border-color: var(--accent); }
 .edit-choice { border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
 .edit-choice.is-on { border-color: var(--accent); }
 .edit-choice .motion-amount { padding: 0 10px 9px; }
-.edit-option { display: grid; grid-template-columns: 18px 1fr; column-gap: 8px; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.edit-option { display: grid; grid-template-columns: 18px 1fr; column-gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .edit-option:hover { background: var(--raise); }
-.dial-pop > .edit-option { border: 1px solid var(--line); background: var(--panel-2); }
-.edit-option b { grid-column: 2; font-size: 12.5px; font-weight: 600; }
-.edit-option span { grid-column: 2; font-size: 11.5px; color: var(--dim); line-height: 1.35; }
+.dial-pop > .edit-option { border: 1.5px solid var(--line-2); border-bottom-width: 3px; background: var(--panel-2); }
+.dial-pop > .edit-option:hover { border-color: var(--accent); background: var(--raise); }
+.edit-option b { grid-column: 2; font-size: 14px; font-weight: 700; }
+.edit-option span { grid-column: 2; font-size: 12.5px; color: var(--dim); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .edit-option b:first-child, .edit-option b:first-child + span { grid-column: 1 / -1; }
 .edit-tick, .edit-plus { grid-row: 1 / span 2; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-2); font-style: normal; font-size: 12px; line-height: 1; color: var(--dim); }
 .edit-choice.is-on .edit-tick { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--panel-2); }
@@ -734,9 +772,9 @@ button.dl:hover { background: var(--raise); border-color: var(--accent); }
 .motion-what b { color: var(--ink); font-weight: 600; }
 
 /* the menu for one dial */
-.dial-pop { position: fixed; z-index: 30; width: 286px; max-height: calc(100vh - 24px); overflow-y: auto; display: grid; gap: 8px; padding: 14px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel); box-shadow: 0 24px 60px -16px var(--shadow); }
+.dial-pop { position: fixed; z-index: 30; width: 300px; max-height: calc(100vh - 24px); overflow-y: auto; display: grid; gap: 8px; padding: 16px; border-radius: 18px; border: 1.5px solid var(--line-2); background: var(--panel); box-shadow: 0 24px 60px -16px var(--shadow); }
 .dial-pop[hidden] { display: none; }
-.dial-pop h2 { font-family: var(--sans); font-size: 14px; font-weight: 700; }
+.dial-pop h2 { font-family: var(--sans); font-size: 16px; font-weight: 700; }
 
 /* while Python writes the device again */
 .building { position: absolute; right: 14px; bottom: 14px; z-index: 2; display: none; align-items: center; gap: 7px; padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 12px; pointer-events: none; }
@@ -784,20 +822,20 @@ body[data-state='building'] .building { display: flex; }
 .tour::backdrop { background: rgba(10, 14, 22, 0.45); }
 .tour[open] { animation: tour-in 0.22s ease-out; }
 @keyframes tour-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
-.tour-card { padding: 18px 20px 16px; }
+.tour-card { padding: 20px 22px 18px; }
 .tour-step:not([hidden]) { animation: tour-step 0.22s ease-out; }
 @keyframes tour-step { from { opacity: 0; transform: translateX(10px); } }
-.tour-step h2 { margin: 16px 0 6px; font-size: 17px; font-weight: 650; }
-.tour-step p { min-height: 4.5em; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.tour-step h2 { margin: 18px 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
+.tour-step p { min-height: 4.5em; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
 .tour-dots { display: flex; justify-content: center; gap: 6px; margin: 14px 0; }
 .tour-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 4px; background: var(--line-2); cursor: pointer; transition: width 0.18s, background 0.18s; }
 .tour-dots button[aria-current='true'] { width: 22px; background: var(--accent); }
 .tour-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tour-go { display: flex; gap: 6px; }
-.tour-again { height: 30px; margin-bottom: 10px; }
+.tour-again { width: 100%; margin-bottom: 12px; }
 
 /* the pictures, one per card, drawn in the accent */
-.tour-art { position: relative; height: 128px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.tour-art { position: relative; height: 140px; border-radius: 16px; background: var(--panel-2); border: 1.5px solid var(--line); overflow: hidden; }
 
 /* pick: a highlight steps down a list */
 .art-pick i, .art-pick b { position: absolute; left: 22%; width: 56%; height: 22px; border-radius: 7px; }
