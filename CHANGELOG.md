@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Changed**: the page's look. Words are in the sans and in sentence case, with the mono
+  kept for numbers, code and the device itself; tabs show the chosen one raised, not filled
+  black; buttons stand on an edge they press down onto, and Download is in the accent; the
+  effect filters are one row that scrolls; preset lists, chain cards and the download menu
+  have bolder names and more room. The device is drawn as before.
+- **Fixed**: in Edit, a menu for a module's type lay over the type buttons on its card. The
+  buttons are the way to pick it; the synth's other menus now sit below them.
 - **New**: Learn, a third tab beside Effect and Instrument. Ten short lessons, from gain to
   a synth's envelope, each on a real device: the step lights up the dial or button it is
   about and ticks itself off when you have done it, with a question now and then. Every

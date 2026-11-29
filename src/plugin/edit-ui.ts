@@ -316,10 +316,16 @@ export function decorate(device: HTMLElement, host: EditHost, index: DialIndex):
         : card.kind === 'source' ? s.motion?.sources[card.id]?.options : undefined;
     if (spec && store && spec.options.length) {
       const picks = el('div', 'edit-picks');
+      // The first option is already on the card as a row of type buttons, when the card
+      // has a picture or a place for them; a menu over those buttons would hide them.
+      const onCard = !!device.querySelector(`.dv-graph[data-kind="${card.id}"], .dv-typeslot[data-kind="${card.id}"]`);
       for (const opt of spec.options) {
+        if (onCard && opt === spec.options[0]) continue;
         picks.append(optionPicker(`${spec.label} ${opt.label}`, opt.choices, store[opt.id], (id) => { store[opt.id] = id; host.changed(); }));
       }
-      box.append(picks);
+      // Below the type buttons, in one row, so neither covers the other.
+      picks.classList.toggle('is-below', onCard);
+      if (picks.childElementCount) box.append(picks);
     }
     layer.append(box);
   }
