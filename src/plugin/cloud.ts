@@ -11,7 +11,10 @@
 // The config below is not a secret: it names the project, and the rules guard the data.
 
 import { initializeApp } from 'firebase/app';
-import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut as leave } from 'firebase/auth';
+import {
+  GoogleAuthProvider, createUserWithEmailAndPassword, getAuth, onAuthStateChanged, sendPasswordResetEmail,
+  signInWithEmailAndPassword, signInWithPopup, signOut as leave,
+} from 'firebase/auth';
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc } from 'firebase/firestore/lite';
 
 const app = initializeApp({
@@ -38,6 +41,14 @@ export function watch(seen: (person: Person | undefined) => void): void {
 export async function signIn(): Promise<void> {
   await signInWithPopup(auth, new GoogleAuthProvider());
 }
+
+/** An email and a password: an account that has them, or (`create`) a new one. */
+export async function signInWithEmail(email: string, password: string, create: boolean): Promise<void> {
+  await (create ? createUserWithEmailAndPassword : signInWithEmailAndPassword)(auth, email, password);
+}
+
+/** Send a link to set a new password. Firebase says nothing of whether the account exists. */
+export const resetPassword = (email: string): Promise<void> => sendPasswordResetEmail(auth, email);
 
 export const signOut = (): Promise<void> => leave(auth);
 

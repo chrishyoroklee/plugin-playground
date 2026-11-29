@@ -42,7 +42,10 @@ export interface Account {
   active(): string | undefined;
   /** The device on the page is no longer that saved plugin: a preset, another tab, a lesson. */
   detach(): void;
+  /** Sign in with Google, in a pop-up. */
   signIn(): Promise<boolean>;
+  /** Open the account menu, where a visitor signs in with Google or an email. */
+  ask(): void;
   signOut(): Promise<void>;
   /** Save the device on the page: over the saved plugin it came from, or as a new one. */
   save(): Promise<void>;
@@ -63,6 +66,15 @@ const said = (err: unknown): string => {
   if (code === 'auth/popup-blocked') return 'The browser blocked the sign-in window. Allow pop-ups for this page and try again.';
   if (code === 'auth/unauthorized-domain') return 'Sign-in is not set up for this address yet.';
   if (code === 'permission-denied') return 'The account would not take that. Try signing out and in again.';
+  // an email and a password
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-login-credentials')
+    return 'That email and password do not match an account.';
+  if (code === 'auth/email-already-in-use') return 'There is already an account with that email. Sign in instead.';
+  if (code === 'auth/invalid-email') return 'That does not look like an email address.';
+  if (code === 'auth/missing-password') return 'Type a password.';
+  if (code === 'auth/weak-password') return 'Use a password of at least 6 characters.';
+  if (code === 'auth/too-many-requests') return 'Too many tries. Wait a few minutes and try again.';
+  if (code === 'auth/user-disabled') return 'That account has been turned off.';
   return 'That did not reach your account. Check your connection and try again.';
 };
 
@@ -133,9 +145,11 @@ export function mountAccount(host: AccountHost): Account {
     }
   }
 
+  const unloaded = 'Sign-in could not be loaded. Check your connection, or a blocker, and reload.';
+
   async function signIn(): Promise<boolean> {
     await loading;
-    if (!cloud) { host.toast('Sign-in could not be loaded. Check your connection, or a blocker, and reload.'); return false; }
+    if (!cloud) { host.toast(unloaded); return false; }
     try {
       await cloud.signIn();
       return true;
@@ -162,15 +176,17 @@ export function mountAccount(host: AccountHost): Account {
     active: () => active,
     detach() { active = undefined; },
     signIn,
+    ask() {
+      setOpen(true);
+      $('account-signin').focus();
+    },
     async signOut() {
       flushDraft();
       await cloud?.signOut();
     },
     async save() {
-      if (!person && !(await signIn())) return;
-      // signing in resolves before the browser says who it was
-      for (let i = 0; !person && i < 40; i++) await new Promise((r) => setTimeout(r, 50));
-      if (!person || !cloud) return;
+      if (!person) { account.ask(); return; }
+      if (!cloud) return;
       const over = saved.find((p) => p.id === active && p.kind === host.kind());
       try {
         const kept = await cloud.keepPlugin(person.uid, over?.id, { name: host.name().slice(0, 64), kind: host.kind(), s: host.encoded() });
@@ -222,13 +238,73 @@ export function mountAccount(host: AccountHost): Account {
   document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target as Node)) setOpen(false); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
   $('account-signin').addEventListener('click', () => { setOpen(false); void signIn(); });
+  $('banner-signin').addEventListener('click', () => account.ask());
   $('account-save').addEventListener('click', () => { setOpen(false); void account.save(); });
   $('account-signout').addEventListener('click', () => { setOpen(false); void account.signOut(); });
-  $('banner-signin').addEventListener('click', () => void signIn());
   $('banner-close').addEventListener('click', () => {
     try { sessionStorage.setItem(CLOSED, '1'); } catch { /* it is closed for now either way */ }
     $('signin-banner').hidden = true;
   });
+  // An email and a password: signing in, making an account, or a link to set a new password.
+  const form = $('account-form') as HTMLFormElement;
+  const email = $('account-email-in') as HTMLInputElement;
+  const password = $('account-password') as HTMLInputElement;
+  const note = $('account-note');
+  const submit = $('account-submit') as HTMLButtonElement;
+  let creating = false;
+  const tell = (text: string, bad = true): void => {
+    note.textContent = text;
+    note.classList.toggle('is-bad', bad);
+    note.hidden = !text;
+  };
+  const setCreating = (on: boolean): void => {
+    creating = on;
+    submit.textContent = on ? 'Create account' : 'Sign in';
+    $('account-mode').textContent = on ? 'I have an account' : 'Create an account';
+    $('account-forgot').hidden = on;
+    password.autocomplete = on ? 'new-password' : 'current-password';
+    password.placeholder = on ? 'Password, 6 characters or more' : 'Password';
+    tell('');
+  };
+  $('account-mode').addEventListener('click', () => setCreating(!creating));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    void (async () => {
+      const address = email.value.trim();
+      if (!address) { tell('Type your email.'); email.focus(); return; }
+      if (!password.value) { tell('Type a password.'); password.focus(); return; }
+      await loading;
+      if (!cloud) { tell(unloaded); return; }
+      submit.disabled = true;
+      const made = creating;
+      try {
+        await cloud.signInWithEmail(address, password.value, made);
+        password.value = '';
+        setCreating(false);
+        setOpen(false);
+        host.toast(made ? 'Account made. What you save is kept in it.' : 'Signed in.');
+      } catch (err) {
+        tell(said(err) || 'That did not work. Try again.');
+      } finally {
+        submit.disabled = false;
+      }
+    })();
+  });
+  $('account-forgot').addEventListener('click', () => {
+    void (async () => {
+      const address = email.value.trim();
+      if (!address) { tell('Type your email above, then choose Forgot password again.'); email.focus(); return; }
+      await loading;
+      if (!cloud) { tell(unloaded); return; }
+      try {
+        await cloud.resetPassword(address);
+        tell('If that email has an account, a link to set a new password is on its way.', false);
+      } catch (err) {
+        tell(said(err) || 'That did not work. Try again.');
+      }
+    })();
+  });
+
   // a tab being left is the last moment to keep what was being edited
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDraft(); });
 

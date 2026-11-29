@@ -249,7 +249,7 @@ async function check(name, url) {
     const afterNext = await presetShown();
     await page.locator('#preset-pick').selectOption({ label: 'Default' });
     await settle();
-    const flat = await page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/'))))).chain.find((e) => e.module === 'eq').values);
+    const flat = await page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(window.playground.device().replace(/-/g, '+').replace(/_/g, '/'))))).chain.find((e) => e.module === 'eq').values);
     note(menu[0] === 'Default' && afterPick === 'Mid Push' && afterNext !== 'Mid Push' && flat.low === 0 && flat.mid === 0 && flat.high === 0
       && await page.locator('#device-title').textContent() === 'Three Band EQ',
       'the plugin\'s preset menu and arrows change its settings, and Default is flat', `${menu.join(', ')}; then ${afterPick}, ${afterNext}`);
@@ -366,7 +366,7 @@ async function check(name, url) {
       'Edit: a dial set to sweep is marked and shows how far');
     await page.keyboard.press('Escape');
     // the end of that arc is a handle: taken round to the dial's far end, it sweeps further
-    const saved = () => page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/'))))));
+    const saved = () => page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(window.playground.device().replace(/-/g, '+').replace(/_/g, '/'))))));
     await page.waitForTimeout(500);
     const farBefore = (await saved()).motion.routes[0].amount;
     const ring = await page.locator('#device .dv-widget[data-target="delay.time"] .moved-ring').boundingBox();
@@ -426,7 +426,7 @@ async function check(name, url) {
     const spaceNames = await spaces.allTextContents();
     await spaces.filter({ hasText: 'Room' }).click();
     await settle();
-    const nowRoom = await page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/'))))).chain.find((e) => e.module === 'reverb').options.space);
+    const nowRoom = await page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(window.playground.device().replace(/-/g, '+').replace(/_/g, '/'))))).chain.find((e) => e.module === 'reverb').options.space);
     note(spaceNames.join(',') === 'Room,Hall,Plate' && nowRoom === 'room' && reverbPicture === 0,
       'the reverb is knobs, with its three spaces picked on its card', `${spaceNames.join(', ')}; now ${nowRoom}; ${reverbPicture} pictures`);
 
@@ -446,7 +446,7 @@ async function check(name, url) {
     if (pb) {
       // the middle dot sits at the Freq dial's frequency and the Mid dial's gain: take it down and to the left
       const handle = await page.evaluate(() => {
-        const s = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/')))));
+        const s = JSON.parse(decodeURIComponent(escape(atob(window.playground.device().replace(/-/g, '+').replace(/_/g, '/')))));
         return s.chain.find((e) => e.module === 'eq').values;
       });
       const hx = pb.x + pb.width * Math.log(handle.freq / 20) / Math.log(1000);
@@ -457,7 +457,7 @@ async function check(name, url) {
       await page.mouse.up();
       await page.waitForTimeout(700);
       const midAfter = Number(await page.locator('#device .live-dial[data-param="EQ Mid"]').getAttribute('aria-valuenow'));
-      const saved = await page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/'))))).chain.find((e) => e.module === 'eq').values);
+      const saved = await page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(window.playground.device().replace(/-/g, '+').replace(/_/g, '/'))))).chain.find((e) => e.module === 'eq').values);
       note(midAfter < 0 && Math.abs(saved.mid - midAfter) < 0.01 && saved.freq < handle.freq, 'dragging the picture turns the dials, and is saved',
         `Mid ${midBefore} to ${midAfter.toFixed(1)} dB, Freq ${Math.round(handle.freq)} to ${Math.round(saved.freq)} Hz`);
     }
@@ -502,15 +502,25 @@ async function check(name, url) {
     note((await page.locator('#device .dv-graph').count()) > 0, 'Look: and puts them back');
     await stopEditing();
 
-    // 6. a link reopens exactly this device
+    // 6. signed out, the address does not keep the device; Copy link makes a link that reopens exactly it
     await page.waitForTimeout(600);
+    const plain = await page.evaluate(() => location.href);
+    await page.locator('#btn-settings').click();
+    await page.locator('#btn-share').click();
+    await page.keyboard.press('Escape');
     const link = await page.evaluate(() => location.href);
     const mine = await page.evaluate(() => ({ code: document.getElementById('code').textContent, title: document.getElementById('device-title').textContent }));
     const second = await context.newPage();
     await second.goto(link);
     await second.waitForFunction(() => ['ready', 'error'].includes(document.body.dataset.state), null, { timeout: 240000 });
     const theirs = await second.evaluate(() => ({ code: document.getElementById('code').textContent, title: document.getElementById('device-title').textContent }));
-    note(link.includes('#s=') && theirs.code === mine.code && theirs.title === mine.title, 'a link reopens the same device, script for script');
+    note(!plain.includes('#s=') && link.includes('#s=') && theirs.code === mine.code && theirs.title === mine.title,
+      'signed out, the address keeps no device; Copy link reopens it, script for script', plain);
+    // and the page's own address, reloaded, starts over
+    await second.goto(link.split('#')[0]);
+    await second.waitForFunction(() => ['ready', 'error'].includes(document.body.dataset.state), null, { timeout: 240000 });
+    const fresh = await second.evaluate(() => document.getElementById('code').textContent);
+    note(fresh !== mine.code, 'signed out, a reload starts over: nothing that was made is kept');
     await second.close();
 
     // 7. Describe it, the free way: a pasted answer becomes a device
@@ -671,6 +681,25 @@ async function check(name, url) {
     await settle();
     note((await page.locator('#device-title').textContent()) === 'My First Fuzz' && deviceBefore === 'Slap Check',
       'Learn: leaving it gives back the device that was on the page');
+
+    // 8b. signed out: the strip offers sign-in, the menu has Google and an email, and the
+    // browser holds no work (only the tour having been seen, and the theme). Nothing is sent.
+    await page.waitForFunction(() => !document.getElementById('signin-banner').hidden, null, { timeout: 30000 }).catch(() => {});
+    const strip = await page.locator('#signin-banner').isVisible();
+    await page.locator('#banner-signin').click();
+    const menuOpen = await page.locator('#account-pop').isVisible();
+    const choices = (await page.locator('#account-signin').isVisible()) && (await page.locator('#account-email-in').isVisible()) && (await page.locator('#account-password').isVisible());
+    await page.locator('#account-submit').click();
+    const empty = await page.locator('#account-note').textContent();
+    await page.locator('#account-mode').click();
+    const createLabel = await page.locator('#account-submit').textContent();
+    const forgotHidden = await page.locator('#account-forgot').isHidden();
+    await page.locator('#account-mode').click();
+    await page.keyboard.press('Escape');
+    const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => !['plugin-playground-tour', 'plugin-playground-theme'].includes(k)));
+    note(strip && menuOpen && choices && empty === 'Type your email.' && createLabel === 'Create account' && forgotHidden && stored.length === 0,
+      'signed out: the strip opens a menu with Google and an email, and nothing made is kept in the browser',
+      `${empty}; ${createLabel}; kept ${stored.join(', ') || 'nothing'}`);
 
     // 9. dark mode, and a phone-sized window
     await page.locator('#btn-settings').click();

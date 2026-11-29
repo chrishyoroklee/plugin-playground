@@ -5,9 +5,16 @@
 - **New**: optional accounts. Everything works signed out, and nothing is kept between
   visits. Signed in with Google, the plugins you save are listed under My plugins, the
   device you were editing is picked up on your next visit, and your Learn progress follows
-  you to any browser. A strip under the top bar says so until you sign in or close it.
-  Kept in Firebase (Auth and Firestore), under the visitor's own account only: see
-  `firestore.rules`, which must be published to the project.
+  you to any browser. Sign in with Google, or with an email and a password (with a new
+  account and a forgotten password from the same menu). A strip under the top bar says so
+  until you sign in or close it. Kept in Firebase (Auth and Firestore), under the
+  visitor's own account only: see `firestore.rules`, published with
+  `firebase deploy --only firestore:rules`.
+- **Changed**: the address no longer carries the device while you work, so signed out a
+  reload starts over. Copy link (Settings) still makes a link that opens the exact device,
+  and a link you opened stays in the address until you change the device.
+- **Changed**: the chosen preset is a plain filled row, without a coloured bar down its
+  left side or a line down the left of an open plugin's presets.
 - **Changed**: Learn progress is no longer written to the browser. Signed out it lasts for
   the visit; what a browser held from before is added to the account at the first sign-in.
 - **Tests**: the site check (`scripts/sitecheck.mjs`) uses Learn as a learner would: a

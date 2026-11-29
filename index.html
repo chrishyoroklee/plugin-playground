@@ -65,7 +65,7 @@
               </details>
               <details class="help-more">
                 <summary>Privacy</summary>
-                <p>There is no tracking, and an account is optional. Without one, what you make stays in this browser and nothing is kept between visits. If you sign in with Google, the page gets your name and email address, and stores the plugins you save, the device you are editing and the lessons you finished in Google Firebase, under your account only. To run, the page fetches Python from jsDelivr and one package from PyPI. Describe it, with your own key, sends what you type to Anthropic.</p>
+                <p>There is no tracking, and an account is optional. Without one, what you make stays in this browser and nothing is kept between visits. If you sign in, with Google or an email and a password, the page gets your email address (and, with Google, your name), and stores the plugins you save, the device you are editing and the lessons you finished in Google Firebase, under your account only. To run, the page fetches Python from jsDelivr and one package from PyPI. Describe it, with your own key, sends what you type to Anthropic.</p>
               </details>
               <a class="help-feedback" href="https://github.com/chrishyoroklee/plugin-playground/issues/new?template=problem.yml" target="_blank" rel="noopener">
                 <b>Something broken or sounding wrong?</b>
@@ -104,6 +104,17 @@
               <div id="account-out">
                 <p class="muted small">Everything here works without an account. Sign in to save the plugins you make, pick up an edit where you left it, and keep your Learn progress, on any browser.</p>
                 <button id="account-signin" class="btn primary" type="button">Sign in with Google</button>
+                <p class="account-or"><span>or with an email</span></p>
+                <form id="account-form" class="account-form" novalidate>
+                  <input id="account-email-in" type="email" autocomplete="email" spellcheck="false" placeholder="Email" aria-label="Email" />
+                  <input id="account-password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" />
+                  <p id="account-note" class="account-note small" role="status" hidden></p>
+                  <button id="account-submit" class="btn" type="submit">Sign in</button>
+                  <div class="account-links">
+                    <button id="account-mode" class="account-link" type="button">Create an account</button>
+                    <button id="account-forgot" class="account-link" type="button">Forgot password?</button>
+                  </div>
+                </form>
               </div>
               <div id="account-in" hidden>
                 <p class="account-who"><b id="account-name"></b><span id="account-email" class="muted small"></span></p>
@@ -160,7 +171,7 @@
       <!-- Shown to a visitor who is not signed in, until they sign in or close it (src/plugin/account.ts). -->
       <div id="signin-banner" class="banner" role="region" aria-label="Sign in" hidden>
         <p><b>Sign in to save your progress.</b> <span>Your plugins, your edits and your lessons are kept only in an account.</span></p>
-        <button id="banner-signin" class="btn" type="button">Sign in with Google</button>
+        <button id="banner-signin" class="btn" type="button">Sign in</button>
         <button id="banner-close" class="btn ghost icon" type="button" aria-label="Close">
           <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </button>

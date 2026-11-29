@@ -243,7 +243,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
 }
 .preset span { grid-column: 1 / -1; margin-top: 1px; font-size: 12.5px; line-height: 1.35; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .preset:hover { background: var(--raise); }
-.preset.is-active { background: color-mix(in srgb, var(--accent) 11%, var(--raise)); box-shadow: inset 3px 0 0 var(--accent); border-radius: 3px 9px 9px 3px; }
+.preset.is-active, .preset.is-active:hover { background: var(--well); }
 .preset.is-active span, .preset.is-active em { color: var(--ink-2); }
 
 /* plugins: a card per plugin, which opens to show its presets */
@@ -258,11 +258,10 @@ code { font-family: var(--mono); font-size: 0.92em; }
 .plugin-head b { font-size: 15px; font-weight: 700; line-height: 1.3; }
 .plugin-head small { font-size: 11px; font-weight: 600; color: var(--dim); white-space: nowrap; padding: 1px 8px; border-radius: 999px; background: var(--well); }
 .plugin-head span { grid-column: 1 / -1; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* An open plugin's presets hang off a hairline, as a folder's files do in a tree. */
-.plugin .preset-list { display: none; margin: 0 8px 8px 12px; padding-left: 0; border-left: 1px solid var(--line-2); gap: 1px; }
+/* An open plugin's presets sit inside its card, under its name. */
+.plugin .preset-list { display: none; margin: 0 4px 6px; padding-left: 0; gap: 1px; }
 .plugin.is-open .preset-list { display: flex; }
-.plugin .preset { padding: 6px 10px 6px 12px; border-radius: 0 7px 7px 0; }
-.plugin .preset.is-active { margin-left: -1px; box-shadow: inset 3px 0 0 var(--accent); }
+.plugin .preset { padding: 7px 8px; border-radius: 9px; }
 .plugin .preset b { font-size: 13px; font-weight: 600; }
 .plugin .preset-group { margin: 10px 0 2px 12px; font-size: 12px; font-weight: 700; color: var(--dim); }
 .racks-head { margin: 16px 0 6px 2px; font-size: 13px; font-weight: 700; color: var(--ink); }
@@ -1155,6 +1154,24 @@ body.is-learning.learn-home .side { border-right: 0; background: var(--bg); }
   background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 700;
 }
 .account .popover .btn { width: 100%; }
+/* Signed out: Google, then an email and a password. */
+#account-out > p.muted { margin: 0 0 14px; }
+.account-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: var(--faint); font-size: 12px; }
+.account-or::before, .account-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.account-form { display: grid; gap: 8px; }
+.account-form input {
+  height: 38px; padding: 0 12px; border-radius: 11px; border: 1.5px solid var(--line-2);
+  background: var(--raise); color: var(--ink); font: inherit; font-size: 14px; min-width: 0;
+}
+.account-form input:focus { outline: none; border-color: var(--accent); }
+.account-note { margin: 0; color: var(--dim); }
+.account-note.is-bad { color: var(--bad); }
+.account-links { display: flex; justify-content: space-between; gap: 8px; }
+.account-link {
+  padding: 2px 0; border: 0; background: none; color: var(--dim); font: inherit; font-size: 12.5px;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+.account-link:hover { color: var(--ink); }
 .account-who { margin: 0 0 12px; display: flex; flex-direction: column; min-width: 0; }
 .account-who span { overflow: hidden; text-overflow: ellipsis; }
 
@@ -1174,4 +1191,5 @@ body.is-learning.learn-home .side { border-right: 0; background: var(--bg); }
 @media (max-width: 520px) {
   .banner { justify-content: space-between; gap: 8px; padding: 7px 12px; }
   .banner p span { display: none; } /* the bold line says it; the rest is in the account menu */
+  .account-form input { font-size: 16px; } /* smaller, and iOS zooms the page in to type */
 }

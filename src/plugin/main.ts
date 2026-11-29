@@ -138,7 +138,7 @@ function scheduleBuild(delay = 0): void {
   clearTimeout(buildTimer);
   clearTimeout(scriptTimer);
   buildTimer = window.setTimeout(() => void build(), delay);
-  syncHash();
+  deviceChanged();
   learn.changed();
 }
 
@@ -322,7 +322,7 @@ function dialMoved(module: string, param: string, value: number): void {
   if (!store || Math.abs((store[param] ?? NaN) - value) < 1e-9) return;
   store[param] = value;
   markCustom();
-  syncHash();
+  deviceChanged();
   learn.changed();
   // The sound already changed. Only the script and the check panel are stale, so refresh
   // those once the knob has come to rest, without touching the running patch.
@@ -342,14 +342,24 @@ async function refreshScript(): Promise<void> {
   }
 }
 
-let hashTimer = 0;
-function syncHash(): void {
-  clearTimeout(hashTimer);
-  hashTimer = window.setTimeout(() => {
-    history.replaceState(null, '', `#s=${encodeSettings(settings)}`);
-  }, 300);
+/**
+ * The device changed. Signed out, nothing of it is kept: not in the browser, and not in
+ * the address either, so a reload starts over. A link the page was opened from, or one
+ * Copy link put there, is taken out of the address once the device is no longer that
+ * link's. Signed in, the account keeps it as a draft.
+ */
+function deviceChanged(): void {
+  const link = location.hash.match(/^#s=(.+)$/)?.[1];
+  if (link) {
+    const linked = decodeSettings(link);
+    if (!linked || encodeSettings(linked) !== encodeSettings(settings)) history.replaceState(null, '', location.pathname + location.search);
+  }
   account.changed();
 }
+
+// For the site and face checks: the device on the page, as a link carries it. Read only,
+// and nothing is kept by it.
+(window as unknown as { playground: { device(): string } }).playground = { device: () => encodeSettings(settings) };
 
 // ── head, check panel, code ─────────────────────────────────────────────────────
 
@@ -681,9 +691,10 @@ function minePlugins(): HTMLElement[] {
   out.push(box);
   if (!account.person()) {
     box.append(make('p', 'muted small', 'Sign in to save the plugins you make and find them here.'));
-    const b = make('button', 'btn', 'Sign in with Google');
+    const b = make('button', 'btn', 'Sign in');
     b.type = 'button';
-    b.addEventListener('click', () => void account.signIn());
+    // the account menu, which has Google and an email: opened after this click's own pointerdown
+    b.addEventListener('click', () => account.ask());
     box.append(b);
     return out;
   }

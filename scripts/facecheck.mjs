@@ -137,7 +137,7 @@ for (const id of PRESETS) {
   await page.waitForTimeout(300);
   await row.click();
   await page.waitForTimeout(2500);
-  opened.push(await page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/')))))));
+  opened.push(await page.evaluate(() => JSON.parse(decodeURIComponent(escape(atob(window.playground.device().replace(/-/g, '+').replace(/_/g, '/')))))));
 }
 const made = faces(opened);
 
