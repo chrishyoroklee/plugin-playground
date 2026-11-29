@@ -131,7 +131,10 @@ export function mountAccount(host: AccountHost): Account {
     try {
       const [kept, list] = await Promise.all([cloud!.load(next.uid), cloud!.plugins(next.uid)]);
       if (person?.uid !== next.uid) return;
-      saved = list;
+      // A plugin saved while this was loading is newer than the list: keep it.
+      const byId = new Map(list.map((p) => [p.id, p]));
+      for (const p of saved) byId.set(p.id, p);
+      saved = [...byId.values()].sort((a, b) => b.updated - a.updated);
       const done = host.learned(kept.learn);
       const had = Array.isArray(kept.learn) ? kept.learn.length : 0;
       if (done.length > had) void cloud!.keepLearn(next.uid, done).catch(() => { /* kept at the next lesson */ });
