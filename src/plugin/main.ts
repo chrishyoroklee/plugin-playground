@@ -20,6 +20,7 @@ import { parseMaxPat } from '../parser/maxpat';
 import { preloadWorklets } from '../runtime/worklet';
 import { firstNum } from '../runtime/atoms';
 import { Track } from './audio';
+import { soundOnPhones } from './unlock';
 import { DEVICE_HEIGHT, highlightPython, renderDevice, renderPatch } from './device-view';
 import { mountGraph, typeButtons, type GraphDial, type Live, type Mounted } from './graph-view';
 import { Keyboard, PHRASES, Sequencer } from './keys';
@@ -82,6 +83,9 @@ const kind = (): Kind => kindOf(settings);
 
 const engine = new Engine();
 const track = new Track(engine.ctx as AudioContext);
+/** The page has been asked for sound, whether or not the browser has let it start yet. */
+let wantSound = false;
+soundOnPhones(engine.ctx as AudioContext, () => wantSound);
 const worklets = preloadWorklets(engine.ctx);
 const python = new PyRuntime((message) => setStatus('loading', capitalize(message.replace(/…$/, ''))));
 
@@ -1174,6 +1178,7 @@ const sequencer = new Sequencer(keyboard);
 
 /** Switch the audio on, without the play button: enough for a key to be heard. */
 async function listen(): Promise<void> {
+  wantSound = true;
   await engine.start();
   track.play();
   startScope();
@@ -1182,6 +1187,7 @@ async function listen(): Promise<void> {
 
 /** Let go of every key and switch the audio off. */
 async function quiet(): Promise<void> {
+  wantSound = false;
   keyboard.releaseAll();
   track.stop();
   await engine.stop();
