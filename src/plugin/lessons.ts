@@ -625,21 +625,28 @@ export interface Progress {
   done: string[];
 }
 
-export function loadProgress(): Progress {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Progress>;
-    const done = Array.isArray(raw.done) ? raw.done.filter((id) => typeof id === 'string' && lessonById(id)) : [];
-    return { done: [...new Set(done)] };
-  } catch {
-    return { done: [] };
-  }
+/** A list of finished lessons from anywhere (an account, an old browser): only real lessons, once each. */
+export function cleanProgress(done: unknown): Progress {
+  const ids = Array.isArray(done) ? done.filter((id): id is string => typeof id === 'string' && !!lessonById(id)) : [];
+  return { done: [...new Set(ids)] };
 }
 
-export function saveProgress(p: Progress): void {
+/** Two lists of finished lessons as one: the first's order, then what only the second has. */
+export function mergeProgress(a: Progress, b: Progress): Progress {
+  return cleanProgress([...a.done, ...b.done]);
+}
+
+/**
+ * Progress this browser kept before there were accounts. Read at a sign-in, where it is
+ * added to the account, and then removed: progress is saved in an account and nowhere else.
+ */
+export function takeLocalProgress(): Progress {
   try {
-    localStorage.setItem(KEY, JSON.stringify(p));
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Progress>;
+    localStorage.removeItem(KEY);
+    return cleanProgress(raw.done);
   } catch {
-    // Storage blocked: progress lasts as long as the tab.
+    return { done: [] };
   }
 }
 

@@ -21,12 +21,13 @@ import { preloadWorklets } from '../runtime/worklet';
 import { firstNum } from '../runtime/atoms';
 import { Track } from './audio';
 import { soundOnPhones } from './unlock';
+import { mountAccount, type AccountHost } from './account';
 import { DEVICE_HEIGHT, highlightPython, renderDevice, renderPatch } from './device-view';
 import { mountGraph, typeButtons, type GraphDial, type Live, type Mounted } from './graph-view';
 import { Keyboard, PHRASES, Sequencer } from './keys';
 import { mountTour } from './tour';
 import { mountLearn, type LearnHost } from './learn';
-import { lessonDevice, type Lesson } from './lessons';
+import { cleanProgress, lessonDevice, mergeProgress, takeLocalProgress, type Lesson } from './lessons';
 import { defaultsOf, pluginOfPreset, pluginOfSettings, pluginsOf, type Plugin } from './plugins';
 import {
   SCHEMA, decodeSettings, dialIndex, encodeSettings, kindOf, moduleSpec, normalize, presetsOf, themeOf, valuesOf,
@@ -77,7 +78,11 @@ let runtime: RuntimeFiles = {};
 /** Learn is open: the side panel is a lesson, and the device on the page is the lesson's. */
 let learning = false;
 // Last, because choosing the starting device also sets the preset and sample above.
+/** The page was opened from a link to a device: that device is what the visitor came for. */
+const hadLink = /^#s=/.test(location.hash);
 let settings: Settings = initialSettings();
+/** The device the page opened with. While it is still this, nothing has been made yet. */
+const openedAs = encodeSettings(settings);
 
 const kind = (): Kind => kindOf(settings);
 
@@ -343,6 +348,7 @@ function syncHash(): void {
   hashTimer = window.setTimeout(() => {
     history.replaceState(null, '', `#s=${encodeSettings(settings)}`);
   }, 300);
+  account.changed();
 }
 
 // ── head, check panel, code ─────────────────────────────────────────────────────
@@ -641,6 +647,7 @@ const opened = new Set<string>();
 function renderPresets(): void {
   const host = $('presets');
   host.replaceChildren();
+  if (section === 'All') host.append(...minePlugins());
   const current = currentPlugin();
   for (const category of sections()) {
     if (section !== 'All' && section !== category) continue;
@@ -659,6 +666,53 @@ function renderPresets(): void {
       for (const p of racks) host.append(pluginCard(p, p.id === current?.id));
     }
   }
+}
+
+/**
+ * My plugins, above the presets: what a signed-in visitor saved, and the button that saves
+ * the device on screen. Signed out, one line on what signing in is for.
+ */
+function minePlugins(): HTMLElement[] {
+  if (!account.known()) return [];
+  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = ''): HTMLElementTagNameMap[K] =>
+    Object.assign(document.createElement(tag), { className, textContent: text });
+  const out: HTMLElement[] = [make('h3', '', 'My plugins')];
+  const box = make('div', 'mine');
+  out.push(box);
+  if (!account.person()) {
+    box.append(make('p', 'muted small', 'Sign in to save the plugins you make and find them here.'));
+    const b = make('button', 'btn', 'Sign in with Google');
+    b.type = 'button';
+    b.addEventListener('click', () => void account.signIn());
+    box.append(b);
+    return out;
+  }
+  const mine = account.mine(kind());
+  if (!mine.length) box.append(make('p', 'muted small', 'Nothing saved yet. Make something, then save it here.'));
+  for (const p of mine) {
+    const row = make('div', 'mine-row');
+    const open = make('button', `preset${p.id === account.active() ? ' is-active' : ''}`);
+    open.type = 'button';
+    open.append(make('b', '', p.name), make('span', '', `Saved ${new Date(p.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`));
+    open.addEventListener('click', () => account.open(p.id));
+    // Deleting cannot be undone, so it takes two clicks: the second on the word.
+    const del = make('button', 'mine-del', '×');
+    del.type = 'button';
+    del.setAttribute('aria-label', `Delete ${p.name}`);
+    del.addEventListener('click', () => {
+      if (del.classList.contains('is-sure')) { void account.remove(p.id); return; }
+      del.classList.add('is-sure');
+      del.textContent = 'Delete?';
+      window.setTimeout(() => { del.classList.remove('is-sure'); del.textContent = '×'; }, 3000);
+    });
+    row.append(open, del);
+    box.append(row);
+  }
+  const save = make('button', 'btn mine-save', mine.some((p) => p.id === account.active()) ? 'Save changes' : 'Save this plugin');
+  save.type = 'button';
+  save.addEventListener('click', () => void account.save());
+  box.append(save);
+  return out;
 }
 
 function pluginCard(plugin: Plugin, onScreen: boolean): HTMLElement {
@@ -735,6 +789,7 @@ function loadPreset(p: Preset, plugin = pluginOfPreset(kind(), p.id)): void {
   settings = { ...normalize(p.settings), name: plugin?.name ?? p.name };
   activePreset = p.id;
   activePlugin = plugin?.id;
+  account.detach();
   if (plugin) opened.add(plugin.id);
   if (p.sample && !customBuffer) void chooseSample(p.sample);
   renderSide();
@@ -1085,6 +1140,7 @@ async function setKind(next: Kind, keepDevice = false): Promise<void> {
   const fromLearn = learning;
   if (!fromLearn && next === kind()) return;
   learning = false;
+  account.detach();
   if (fromLearn) learn.showMap(); // ends the lesson and puts out its lights
   await setPlaying(false);
   await quiet();
@@ -1128,6 +1184,7 @@ const learnHost: LearnHost = {
     if (editHost.editing()) setEditing(false);
     setBypass(false);
     settings = lessonDevice(lesson);
+    account.detach();
     activePreset = undefined;
     activePlugin = undefined;
     customBuffer = undefined;
@@ -1156,9 +1213,60 @@ const learnHost: LearnHost = {
   },
   keep: () => void setKind(kind(), true),
   editing: () => editHost.editing(),
+  progressed: (progress) => account.progressed(progress.done),
   get device() { return $('device'); },
 };
 const learn = mountLearn($('pane-learn'), learnHost);
+
+// ── the visitor's account ───────────────────────────────────────────────────────
+
+/** Put a device that came from the account on the page, as a shared link's device is. */
+function show(next: Settings): void {
+  settings = next;
+  activePreset = undefined;
+  activePlugin = undefined;
+  renderSide();
+  renderDownloads();
+  scheduleBuild();
+}
+
+const accountHost: AccountHost = {
+  kind,
+  encoded: () => encodeSettings(settings),
+  name: () => settings.name,
+  learning: () => learning,
+  open(saved) {
+    const next = decodeSettings(saved.s);
+    if (!next || kindOf(next) !== kind()) { toast('That plugin could not be opened.'); return; }
+    show({ ...next, name: saved.name });
+  },
+  drafts(drafts) {
+    // A link's device, a lesson, or anything already made on this visit stays where it is.
+    if (hadLink || learning || encodeSettings(settings) !== openedAs) return;
+    const read = (which: Kind): Settings | undefined => {
+      const s = drafts[which] ? decodeSettings(drafts[which]) : undefined;
+      return s && kindOf(s) === which ? s : undefined;
+    };
+    const other: Kind = kind() === 'effect' ? 'instrument' : 'effect';
+    const theirs = read(other);
+    if (theirs) parked[other] = { settings: theirs, preset: undefined, plugin: undefined };
+    const mine = read(kind());
+    if (mine && drafts[kind()] !== openedAs) {
+      show(mine);
+      toast('Picked up where you left off.');
+    }
+  },
+  learned(done) {
+    // the account's lessons, any this browser held from before accounts, and this visit's
+    const all = mergeProgress(mergeProgress(cleanProgress(done), takeLocalProgress()), learn.progress());
+    learn.setProgress(all);
+    return all.done;
+  },
+  cleared: () => learn.setProgress({ done: [] }),
+  redraw: () => renderPresets(),
+  toast,
+};
+const account = mountAccount(accountHost);
 
 // ── playing an instrument ───────────────────────────────────────────────────────
 

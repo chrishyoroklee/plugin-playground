@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **New**: optional accounts. Everything works signed out, and nothing is kept between
+  visits. Signed in with Google, the plugins you save are listed under My plugins, the
+  device you were editing is picked up on your next visit, and your Learn progress follows
+  you to any browser. A strip under the top bar says so until you sign in or close it.
+  Kept in Firebase (Auth and Firestore), under the visitor's own account only: see
+  `firestore.rules`, which must be published to the project.
+- **Changed**: Learn progress is no longer written to the browser. Signed out it lasts for
+  the visit; what a browser held from before is added to the account at the first sign-in.
 - **Tests**: the site check (`scripts/sitecheck.mjs`) uses Learn as a learner would: a
   lesson start to end (play, dials dragged, Bypass, a wrong answer then the right one by
   its key, a type picked, the finish, progress kept, Keep editing), the chain lesson

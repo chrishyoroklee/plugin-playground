@@ -597,12 +597,13 @@ async function check(name, url) {
     note(toneHz <= 3000 && await passed(), 'Learn: turning a dial down into its range passes', `Tone ${Math.round(toneHz)} Hz`);
     await proceed();
     const built = await page.locator('.learn-finish .learn-title').textContent().catch(() => '');
-    const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('plugin-playground-learn') ?? '{}').done ?? []);
+    // signed out, progress is not kept: it lasts for the visit and is not written to the browser
+    const learnKept = await page.evaluate(() => localStorage.getItem('plugin-playground-learn'));
     await page.locator('.learn-foot .chunky', { hasText: 'Download your plugin' }).click();
     const downloadOpen = await page.locator('#downloads').evaluate((e) => e.classList.contains('open'));
     await page.keyboard.press('Escape');
-    note(built === 'You built a fuzz pedal' && progress.includes('distortion') && downloadOpen,
-      'Learn: the lesson ends with what was built, is remembered, and offers the download', `${built}; done: ${progress.join(', ')}`);
+    note(built === 'You built a fuzz pedal' && learnKept === null && downloadOpen,
+      'Learn: the lesson ends with what was built, offers the download, and keeps nothing in the browser signed out', `${built}; kept: ${learnKept}`);
     await page.screenshot({ path: path.join(shots, 'learn-finish.png') });
     await page.locator('.learn-foot .chunky', { hasText: 'Keep editing' }).click();
     await settle();

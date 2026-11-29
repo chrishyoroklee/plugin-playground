@@ -6,10 +6,10 @@
 // step, and an action bar along the bottom that turns green or red with the feedback.
 // The lesson works on the real device: the page builds the lesson's device, and this
 // panel watches what the learner does to it through LearnHost, ticks off each step's
-// goal, and lights up the dial or button the step is about. Progress stays in this browser.
+// goal, and lights up the dial or button the step is about. Progress lasts as long as the tab, or is kept in the visitor's account if they are signed in.
 
 import {
-  LESSONS, goalMet, isFinish, kindOfLesson, loadProgress, nextLesson, saveProgress, spotOf, units,
+  LESSONS, goalMet, isFinish, kindOfLesson, nextLesson, spotOf, units,
   type Goal, type Lesson, type Progress, type Step,
 } from './lessons';
 import { dialIndex, type Settings } from './model';
@@ -28,6 +28,8 @@ export interface LearnHost {
   /** Leave Learn and keep working on this device in the editor. */
   keep(): void;
   editing(): boolean;
+  /** A lesson was finished: the page keeps the new list, if there is an account to keep it in. */
+  progressed(progress: Progress): void;
   device: HTMLElement;
 }
 
@@ -40,6 +42,9 @@ export interface Learn {
   showMap(): void;
   /** The lesson under way, if any. */
   current(): Lesson | undefined;
+  progress(): Progress;
+  /** Progress from the visitor's account, or none on signing out. */
+  setProgress(progress: Progress): void;
 }
 
 // ── small builders ──────────────────────────────────────────────────────────────
@@ -135,7 +140,7 @@ const PRAISE = ['Nice!', 'Great work!', 'You got it!', 'Spot on!', 'Exactly!'];
 // ── the panel ──────────────────────────────────────────────────────────────────
 
 export function mountLearn(root: HTMLElement, host: LearnHost): Learn {
-  let progress: Progress = loadProgress();
+  let progress: Progress = { done: [] };
   let lesson: Lesson | undefined;
   let at = 0;
   let met = false;
@@ -292,7 +297,7 @@ export function mountLearn(root: HTMLElement, host: LearnHost): Learn {
   function complete(): void {
     if (!lesson) return;
     if (!progress.done.includes(lesson.id)) progress = { done: [...progress.done, lesson.id] };
-    saveProgress(progress);
+    host.progressed(progress);
   }
 
   /** The question's Check: right moves on with the reason; wrong says so, and lets them try again. */
@@ -548,5 +553,11 @@ export function mountLearn(root: HTMLElement, host: LearnHost): Learn {
     bypassPressed() { bypassPresses++; this.changed(); },
     showMap,
     current: () => lesson,
+    progress: () => progress,
+    setProgress(next) {
+      progress = next;
+      // the course home counts lessons done: draw it again if it is what is on screen
+      if (!lesson && document.body.classList.contains('is-learning')) showMap();
+    },
   };
 }
