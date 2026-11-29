@@ -1,0 +1,46 @@
+# Uses the built site the way a visitor does (scripts/sitecheck.mjs): it loads and starts
+# Python, presets build and play, each download is the file it claims to be, Edit does
+# what its buttons say, a link reopens the same device, and a Learn lesson can be done
+# from start to end. On every push to main and every pull request.
+#
+# Chromium, with --quick (a few presets of each kind), to keep it to a few minutes. Before
+# a release, run it by hand in all three browsers and on every preset:
+#   npm run build && node scripts/sitecheck.mjs --browser all
+#
+# It is its own workflow, so the site is published (pages.yml) whatever this says.
+name: Site check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sitecheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sitecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/sitecheck.mjs --quick
+      # What it saw, to look at when something failed: a picture at each stage and the report.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitecheck
+          path: build/sitecheck
+          if-no-files-found: ignore

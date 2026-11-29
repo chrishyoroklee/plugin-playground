@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Tests**: the site check (`scripts/sitecheck.mjs`) uses Learn as a learner would: a
+  lesson start to end (play, dials dragged, Bypass, a wrong answer then the right one by
+  its key, a type picked, the finish, progress kept, Keep editing), the chain lesson
+  through Edit, every lesson run to its end with one thing lit per step, phone width, and
+  the device given back on leaving. It now runs in CI (`sitecheck.yml`), in Chromium with
+  `--quick`, on every push to main and every pull request.
 - **Changed**: Help is three numbered steps, the quick tour, and two sections that open
   (how close it is to Max, and privacy), with a card to report a problem. The Edit menus
   have larger names and a line of help each. The stage is a dotted canvas. The tour's

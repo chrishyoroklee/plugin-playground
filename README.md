@@ -189,9 +189,12 @@ saved for Live, and the plugin is that patch compiled.
 - `node scripts/sitecheck.mjs --browser all` uses the built site the way a visitor does,
   in Chromium, Firefox and WebKit: every preset builds, it plays, each download is the
   file it claims to be, Edit does what its buttons say, a shared link reopens the same
-  device, and nothing logs an error. It makes no sound: the browsers are muted and the
-  page's output is turned to zero. It needs `npm run build` and `npx playwright install`,
-  and is run by hand before a release, not by the workflows.
+  device, a Learn lesson can be done from start to end (a lesson played through as
+  a learner would, the chain lesson through Edit, and every lesson run to its end), and
+  nothing logs an error. It makes no sound: the browsers are muted and the page's output
+  is turned to zero. It needs `npm run build` and `npx playwright install`.
+  `.github/workflows/sitecheck.yml` runs it in Chromium with `--quick` on every push to
+  `main` and every pull request; before a release, run it by hand with `--browser all`.
 - `node scripts/facecheck.mjs --python <one with maxpylang>` opens a few presets on the
   page and in the plugin window's own page (`native/ui/face.html`) side by side and
   measures them: the same cards, labels, dials and pictures in the same places, and

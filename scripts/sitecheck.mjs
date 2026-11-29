@@ -8,7 +8,8 @@
 // The unit tests hold the pieces. This holds the page: that it loads and starts Python,
 // that every preset builds in the browser's engine, that it makes sound, that each
 // download is the file it claims to be, that Edit does what its buttons say, that a
-// shared link reopens the same device, and that nothing logs an error along the way.
+// shared link reopens the same device, that a Learn lesson can be done from start to
+// end, and that nothing logs an error along the way.
 // It needs the network (Pyodide comes from a CDN) and `npx playwright install`. It makes
 // no sound: see MUTE.
 
@@ -526,7 +527,151 @@ async function check(name, url) {
     note((await page.locator('#device-title').textContent()) === 'Slap Check' && (await page.locator('#device .live-dial').count()) === 8,
       'Describe it: a pasted answer builds the device', await page.locator('#ai-note').textContent());
 
-    // 8. dark mode, and a phone-sized window
+    // 8. Learn: the course home, a lesson done the way a learner does it, and back again
+    const deviceBefore = await page.locator('#device-title').textContent();
+    await page.locator('#mode-learn').click();
+    await page.waitForTimeout(300);
+    const lessons = await page.locator('.learn-node').count();
+    note(lessons === 10 && await page.locator('.main').isHidden() && (await page.locator('.learn-node[data-state="next"] .learn-node-title').textContent()) === 'Gain and decibels',
+      'Learn: the course home lists the lessons, with the first one next', `${lessons} lessons`);
+    await page.screenshot({ path: path.join(shots, 'learn-home.png') });
+
+    const heading = () => page.locator('.learn-title').textContent();
+    const tone = () => page.locator('.learn-foot').getAttribute('data-tone');
+    const passed = async () => { await page.waitForSelector('.learn-foot[data-tone="right"]', { timeout: 15000 }).catch(() => {}); return (await tone()) === 'right'; };
+    // the action bar's main button, whatever it says: Continue, Check, or Try again
+    const proceed = () => page.locator('.learn-foot .chunky.primary, .learn-foot .chunky.good, .learn-foot .chunky.bad').first().click();
+    const lit = () => page.locator('.learn-spot');
+    const openLesson = async (title) => {
+      await page.locator('.learn-node-title', { hasText: new RegExp(`^${title}$`) }).click();
+      await page.waitForSelector('.learn-title');
+      await settle();
+    };
+    // A dial turned by dragging it, as a hand does: up to turn it up, down to turn it down.
+    // Nothing lit means nothing to turn: the check after it says so, rather than this waiting.
+    const drag = async (target, dy) => {
+      if (!(await target.count())) return;
+      const b = await target.boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + dy, { steps: 20 });
+      await page.mouse.up();
+      await page.waitForTimeout(700); // a dial is checked once it has come to rest
+    };
+
+    await openLesson('Distortion');
+    const opened = (await page.locator('#device-title').textContent()) === 'My First Fuzz' && (await saved()).chain.some((e) => e.module === 'drive' && e.on);
+    await proceed(); // reading
+    const waiting = await page.locator('.learn-foot .chunky.wide').isDisabled();
+    await page.locator('#btn-play').click();
+    note(opened && waiting && await passed(), 'Learn: a lesson opens its own device, and a step waits for the learner, then ticks itself off', await heading());
+    await proceed();
+    const driveLit = await lit().locator('.live-dial[data-param="Distortion Drive"]').count();
+    await drag(lit().first(), -260);
+    const amount = (await saved()).chain.find((e) => e.module === 'drive').values.amount;
+    note(driveLit === 1 && amount >= 7 && await passed(), 'Learn: the step lights the dial it asks for, and turning it far enough passes', `Drive ${amount}`);
+    await proceed();
+    await page.locator('#btn-bypass').click();
+    await page.waitForTimeout(200);
+    const once = await tone();
+    await page.locator('#btn-bypass').click();
+    note(once === 'plain' && await passed() && (await page.locator('#btn-bypass').getAttribute('aria-pressed')) === 'false',
+      'Learn: comparing takes Bypass on and off again');
+    await proceed();
+    await page.locator('.learn-choice', { hasText: 'An echo' }).click();
+    await page.locator('.learn-foot .chunky.primary', { hasText: 'Check' }).click();
+    const wrong = await tone();
+    await proceed(); // Try again
+    const rightKey = await page.locator('.learn-choice', { hasText: 'New frequencies' }).getAttribute('data-key');
+    await page.keyboard.press(rightKey);
+    await page.keyboard.press('Enter');
+    note(wrong === 'wrong' && await passed() && (await page.locator('.learn-why').count()) === 1,
+      'Learn: a wrong answer says so and can be tried again; the right one, by its number key and Enter, explains why');
+    await proceed();
+    await lit().locator('button[data-choice="fuzz"]').click();
+    await settle();
+    note(await passed() && (await saved()).chain.find((e) => e.module === 'drive').options.character === 'fuzz', 'Learn: picking the lit type passes');
+    await proceed();
+    await drag(lit().first(), 300);
+    const toneHz = (await saved()).chain.find((e) => e.module === 'drive').values.tone;
+    note(toneHz <= 3000 && await passed(), 'Learn: turning a dial down into its range passes', `Tone ${Math.round(toneHz)} Hz`);
+    await proceed();
+    const built = await page.locator('.learn-finish .learn-title').textContent().catch(() => '');
+    const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('plugin-playground-learn') ?? '{}').done ?? []);
+    await page.locator('.learn-foot .chunky', { hasText: 'Download your plugin' }).click();
+    const downloadOpen = await page.locator('#downloads').evaluate((e) => e.classList.contains('open'));
+    await page.keyboard.press('Escape');
+    note(built === 'You built a fuzz pedal' && progress.includes('distortion') && downloadOpen,
+      'Learn: the lesson ends with what was built, is remembered, and offers the download', `${built}; done: ${progress.join(', ')}`);
+    await page.screenshot({ path: path.join(shots, 'learn-finish.png') });
+    await page.locator('.learn-foot .chunky', { hasText: 'Keep editing' }).click();
+    await settle();
+    note((await page.locator('#mode-effect').getAttribute('aria-selected')) === 'true' && await page.locator('#pane-learn').isHidden()
+      && (await page.locator('#device-title').textContent()) === 'My First Fuzz',
+      'Learn: Keep editing takes the lesson\'s device into the editor');
+
+    // the chain lesson: Edit, then + Effect
+    await page.locator('#mode-learn').click();
+    note((await page.locator('.learn-node[data-state="done"] .learn-node-title').allTextContents()).join() === 'Distortion',
+      'Learn: the course home marks the lesson done');
+    await openLesson('Build a chain');
+    await proceed();
+    await page.locator('#btn-play').click();
+    await passed();
+    await proceed();
+    const editLit = (await lit().getAttribute('id')) === 'btn-edit';
+    await page.locator('#btn-edit').click();
+    await page.waitForTimeout(300);
+    const addLit = (await lit().textContent()) === '+ Effect';
+    await page.locator('.edit-add', { hasText: '+ Effect' }).click();
+    // by its name: Chorus says "delay" in its line of help
+    await page.locator('#dial-pop .edit-option').filter({ has: page.locator('b', { hasText: /^Delay$/ }) }).click();
+    await settle();
+    const order = (await saved()).chain.filter((e) => e.on).map((e) => e.module).join(' > ');
+    note(editLit && addLit && order === 'drive > delay' && await passed(), 'Learn: a chain step lights Edit, then + Effect, and passes when the effect is on', order);
+    await stopEditing();
+
+    // every lesson, start to end: each hands-on step lights one thing, and Skip moves on
+    const unlit = [];
+    const unfinished = [];
+    for (let i = 0; i < lessons; i++) {
+      await page.locator('.learn-close').click().catch(() => {});
+      const title = await page.locator('.learn-node-title').nth(i).textContent();
+      await openLesson(title);
+      for (let steps = 0; steps < 16 && !(await page.locator('.learn-finish').count()); steps++) {
+        if (await page.locator('.learn-task[data-met="false"]').count()) {
+          await page.waitForTimeout(150);
+          if ((await lit().count()) !== 1) unlit.push(`${title}: ${await heading()} (${await lit().count()})`);
+          await page.locator('.learn-foot .chunky.ghost', { hasText: 'Skip' }).click();
+        } else if (await page.locator('.learn-choice:not([disabled])').count() && (await tone()) === 'plain') {
+          for (const tile of await page.locator('.learn-choice').all()) {
+            await tile.click();
+            await page.locator('.learn-foot .chunky.primary', { hasText: 'Check' }).click();
+            if ((await tone()) === 'right') break;
+            await proceed(); // Try again
+          }
+          await proceed();
+        } else {
+          await proceed();
+        }
+        await page.waitForTimeout(120);
+      }
+      if (!(await page.locator('.learn-finish').count())) unfinished.push(title);
+      await page.locator('.learn-link', { hasText: 'All lessons' }).click();
+    }
+    note(unlit.length === 0 && unfinished.length === 0, `Learn: all ${lessons} lessons run to the end, every hands-on step lighting one thing`,
+      [...unlit, ...unfinished.map((t) => `${t} did not finish`)].slice(0, 4).join('; '));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    const learnOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    await page.setViewportSize({ width: 1400, height: 950 });
+    note(learnOverflow <= 1, 'Learn: at phone width nothing runs off the side', `${learnOverflow} px`);
+    await page.locator('#mode-effect').click();
+    await settle();
+    note((await page.locator('#device-title').textContent()) === 'My First Fuzz' && deviceBefore === 'Slap Check',
+      'Learn: leaving it gives back the device that was on the page');
+
+    // 9. dark mode, and a phone-sized window
     await page.locator('#btn-settings').click();
     await page.locator('#dark-mode').click();
     await page.waitForTimeout(200);
@@ -541,7 +686,7 @@ async function check(name, url) {
     await page.screenshot({ path: path.join(shots, 'phone.png') });
     await page.setViewportSize({ width: 1400, height: 950 });
 
-    // 9. nothing went wrong quietly
+    // 10. nothing went wrong quietly
     const quiet = [...new Set(failed)].filter((f) => !/favicon/.test(f));
     note(quiet.length === 0, 'no request failed', quiet.slice(0, 4).join('; '));
     const loud = [...new Set(errors)].filter((e) => !/Failed to load resource/.test(e));
