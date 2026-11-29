@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  LESSONS, anyModule, goalMet, isFinish, lessonDevice, nextLesson, referencesOf, type Goal, type LearnState,
+  LESSONS, anyModule, cleanProgress, goalMet, isFinish, lessonDevice, mergeProgress, nextLesson, referencesOf, takeLocalProgress,
+  type Goal, type LearnState,
 } from '../src/plugin/lessons';
 import { normalize, valuesOf, type Settings } from '../src/plugin/model';
 
@@ -122,5 +123,31 @@ describe('goals', () => {
     expect(nextLesson({ done: [] })).toBe(LESSONS[0]);
     expect(nextLesson({ done: [LESSONS[0].id] })).toBe(LESSONS[1]);
     expect(nextLesson({ done: LESSONS.map((l) => l.id) })).toBeUndefined();
+  });
+
+  it('reads progress from an account: real lessons only, once each', () => {
+    const [a, b] = LESSONS.map((l) => l.id);
+    expect(cleanProgress([a, 'no-such-lesson', a, 7, b]).done).toEqual([a, b]);
+    expect(cleanProgress(undefined).done).toEqual([]);
+    expect(cleanProgress('gain').done).toEqual([]);
+  });
+
+  it('adds one list of finished lessons to another', () => {
+    const [a, b, c] = LESSONS.map((l) => l.id);
+    expect(mergeProgress({ done: [b] }, { done: [a, b, c] }).done).toEqual([b, a, c]);
+    expect(mergeProgress({ done: [] }, { done: [] }).done).toEqual([]);
+  });
+
+  it('takes what an old browser kept once, and leaves nothing behind', () => {
+    const held = new Map<string, string>([['plugin-playground-learn', JSON.stringify({ done: [LESSONS[0].id, 'gone'] })]]);
+    const storage = { getItem: (k: string) => held.get(k) ?? null, removeItem: (k: string) => void held.delete(k) };
+    Object.assign(globalThis, { localStorage: storage });
+    try {
+      expect(takeLocalProgress().done).toEqual([LESSONS[0].id]);
+      expect(held.size).toBe(0);
+      expect(takeLocalProgress().done).toEqual([]);
+    } finally {
+      delete (globalThis as { localStorage?: unknown }).localStorage;
+    }
   });
 });
