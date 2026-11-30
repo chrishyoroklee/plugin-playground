@@ -55,7 +55,7 @@ const void* hostExtension(const clap_host_t*, const char* id) {
     return std::strcmp(id, CLAP_EXT_PARAMS) == 0 ? &kHostParams : nullptr;
 }
 void hostNothing(const clap_host_t*) {}
-const clap_host_t kHost = {CLAP_VERSION_INIT, nullptr, "hostcheck", "Plugin Playground", "", "1", hostExtension,
+const clap_host_t kHost = {CLAP_VERSION_INIT, nullptr, "hostcheck", "Plugins Playground", "", "1", hostExtension,
                            hostNothing, hostNothing, hostNothing};
 
 // ── event lists and streams ─────────────────────────────────────────────────────

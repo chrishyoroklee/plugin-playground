@@ -73,7 +73,7 @@ let deviceWidth = 0;
 let noteIn: MaxNode | undefined;
 /** The device of the kind not on screen, kept for when its tab is chosen again. */
 const parked: Partial<Record<Kind, { settings: Settings; preset: string | undefined; plugin: string | undefined }>> = {};
-/** The Plugin Playground installer for each system, if this site was published with them. */
+/** The Plugins Playground installer for each system, if this site was published with them. */
 let runtime: RuntimeFiles = {};
 /** Learn is open: the side panel is a lesson, and the device on the page is the lesson's. */
 let learning = false;
@@ -1530,10 +1530,10 @@ function chosenVersion(): string {
 /**
  * The plugin half of the download menu: pick a system, have it checked, and download one
  * installer. A plugin is compiled code, which the page cannot make, so the installer is
- * Plugin Playground's, built by CI, with the device the page writes put inside it
+ * Plugins Playground's, built by CI, with the device the page writes put inside it
  * (stamp.ts). It installs both, and the plugin is there under the device's own name, with
  * every dial where it stands. The device file alone is offered too, for a computer that
- * has Plugin Playground already.
+ * has Plugins Playground already.
  */
 function renderDownloads(): void {
   const instrument = kind() === 'instrument';
@@ -1542,7 +1542,7 @@ function renderDownloads(): void {
   $('dl-none').hidden = any;
   $('dl-command').textContent = `npm run plugin -- --settings ${settings.name.replace(/ /g, '_')}.json --install`;
   if (!any) {
-    $('dl-none').textContent = 'This copy of the site was published without the Plugin Playground installer.';
+    $('dl-none').textContent = 'This copy of the site was published without the Plugins Playground installer.';
     return;
   }
 
@@ -1574,7 +1574,7 @@ function renderDownloads(): void {
   const button = $<HTMLButtonElement>('dl-plugin');
   if (!button.classList.contains('is-busy')) button.disabled = !allowed;
   button.textContent = `Download ${installerFileName(system, settings.name)}`;
-  const where = instrument ? 'Instrument, AU Instruments, Plugin Playground' : 'Audio FX, Audio Units, Plugin Playground';
+  const where = instrument ? 'Instrument, AU Instruments, Plugins Playground' : 'Audio FX, Audio Units, Plugins Playground';
   $('dl-steps').textContent = info.steps.replace('{name}', settings.name).replace('{where}', where);
   $('dl-unsigned').textContent = info.unsigned;
   $('dl-unsigned').hidden = !info.unsigned;
@@ -1605,7 +1605,7 @@ async function deviceText(): Promise<string> {
   return presets.length ? python.pluginDevice(settings, presets) : python.device(settings);
 }
 
-/** Each system's installer of Plugin Playground, fetched once, to put devices into. */
+/** Each system's installer of Plugins Playground, fetched once, to put devices into. */
 const templates = new Map<SystemId, Promise<Uint8Array>>();
 
 function template(of: SystemId): Promise<Uint8Array> {
@@ -1651,7 +1651,7 @@ function downloadPlugin(): Promise<void> {
   });
 }
 
-/** The device file alone, for a computer with Plugin Playground already. */
+/** The device file alone, for a computer with Plugins Playground already. */
 function downloadDevice(): Promise<void> {
   return busy($<HTMLButtonElement>('dl-device'), async () => {
     const name = deviceFileName(settings.name);
@@ -1747,7 +1747,7 @@ function init(): void {
   });
   $('dl-installer').addEventListener('click', (e) => {
     if ($('dl-installer').getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
-    toast(`Downloading Plugin Playground for ${systemInfo(system).label}. Open it when it has arrived.`);
+    toast(`Downloading Plugins Playground for ${systemInfo(system).label}. Open it when it has arrived.`);
   });
   $('dl-plugin').addEventListener('click', () => void downloadPlugin());
   $('dl-device').addEventListener('click', () => void downloadDevice());

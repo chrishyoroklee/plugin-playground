@@ -9,19 +9,19 @@
 // The plugins go where every host scans and where no administrator is needed:
 //
 //   macOS    ~/Library/Audio/Plug-Ins/CLAP, VST3 and Components
-//   Windows  C:\Program Files\Common Files\CLAP\Plugin Playground, and the same under VST3
+//   Windows  C:\Program Files\Common Files\CLAP\Plugins Playground, and the same under VST3
 //   Linux    ~/.clap and ~/.vst3
 //
 // Windows has no per-user plugin folder that hosts agree on, so the installer makes those
-// two "Plugin Playground" folders and lets every user write to them; hosts look inside
+// two "Plugins Playground" folders and lets every user write to them; hosts look inside
 // folders they scan.
 //
 // The runtime folder, as the installer lays it out (scripts/plugin.py, build_runtime):
 //
-//   Plugin Playground Runtime.clap
-//   Plugin Playground Runtime.vst3
-//   effect/Plugin Playground Runtime.component        macOS: an Audio Unit says in its
-//   instrument/Plugin Playground Runtime.component    code whether it takes notes
+//   Plugins Playground Runtime.clap
+//   Plugins Playground Runtime.vst3
+//   effect/Plugins Playground Runtime.component        macOS: an Audio Unit says in its
+//   instrument/Plugins Playground Runtime.component    code whether it takes notes
 //
 // Used by the helper on each system (mac.mm, windows.cpp, cli.cpp).
 
@@ -55,7 +55,7 @@ namespace ppinstall {
 
 namespace fs = std::filesystem;
 
-constexpr const char* kRuntimeName = "Plugin Playground Runtime";
+constexpr const char* kRuntimeName = "Plugins Playground Runtime";
 constexpr const char* kVersion = "0.1.0";
 
 struct Folders {
@@ -77,8 +77,8 @@ inline Folders userFolders() {
     const wchar_t* common = _wgetenv(L"CommonProgramW6432");
     if (!common || !*common) common = _wgetenv(L"CommonProgramFiles");
     const fs::path base = common && *common ? fs::path(common) : fs::path(L"C:\\Program Files\\Common Files");
-    f.clap = base / "CLAP" / "Plugin Playground";
-    f.vst3 = base / "VST3" / "Plugin Playground";
+    f.clap = base / "CLAP" / "Plugins Playground";
+    f.vst3 = base / "VST3" / "Plugins Playground";
 #elif defined(__APPLE__)
     const char* home = std::getenv("HOME");
     const fs::path base = fs::path(home ? home : ".") / "Library" / "Audio" / "Plug-Ins";
@@ -228,8 +228,8 @@ inline std::string infoPlist(const std::string& name, const std::string& slug, c
     if (format == "auv2") {
         p << "\t<key>NSPrincipalClass</key>\n\t<string/>\n"
              "\t<key>AudioComponents</key>\n\t<array>\n\t\t<dict>\n"
-             "\t\t\t<key>name</key>\n\t\t\t<string>Plugin Playground: " << xml(name) << "</string>\n"
-             "\t\t\t<key>description</key>\n\t\t\t<string>" << xml(name) << ", made with Plugin Playground</string>\n"
+             "\t\t\t<key>name</key>\n\t\t\t<string>Plugins Playground: " << xml(name) << "</string>\n"
+             "\t\t\t<key>description</key>\n\t\t\t<string>" << xml(name) << ", made with Plugins Playground</string>\n"
              "\t\t\t<key>factoryFunction</key>\n\t\t\t<string>wrapAsAUV2_inst0Factory</string>\n"
              "\t\t\t<key>manufacturer</key>\n\t\t\t<string>PlPg</string>\n"
              "\t\t\t<key>subtype</key>\n\t\t\t<string>" << auSubtype(slug) << "</string>\n"
@@ -336,7 +336,7 @@ inline Result install(const fs::path& deviceFile, const fs::path& runtime, const
     for (const Format& f : formats) {
         const fs::path to = f.folder / fs::u8path(name + f.extension);
         if (fs::exists(f.from) && !detail::ours(to)) {
-            result.message = "There is already a plugin called \"" + name + "\" that Plugin Playground did not make (" +
+            result.message = "There is already a plugin called \"" + name + "\" that Plugins Playground did not make (" +
                              to.u8string() + "). It was left as it is. Rename your device on the site and download it again.";
             return result;
         }
@@ -353,7 +353,7 @@ inline Result install(const fs::path& deviceFile, const fs::path& runtime, const
         return result;
     }
     if (result.made.empty()) {
-        result.message = "Plugin Playground is not fully installed: its runtime is missing from " + runtime.u8string() +
+        result.message = "Plugins Playground is not fully installed: its runtime is missing from " + runtime.u8string() +
                          ". Install it again from the site.";
         return result;
     }

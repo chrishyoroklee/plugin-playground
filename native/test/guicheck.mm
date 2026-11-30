@@ -38,7 +38,7 @@ static const void* hostExtension(const clap_host_t*, const char* id) {
     return strcmp(id, CLAP_EXT_PARAMS) == 0 ? &kHostParams : nullptr;
 }
 static void hostNothing(const clap_host_t*) {}
-static const clap_host_t kHost = {CLAP_VERSION_INIT, nullptr, "guicheck", "Plugin Playground", "", "1", hostExtension,
+static const clap_host_t kHost = {CLAP_VERSION_INIT, nullptr, "guicheck", "Plugins Playground", "", "1", hostExtension,
                                   hostNothing, hostNothing, hostNothing};
 
 // What the plugin tells the host, and one thing the host tells the plugin.

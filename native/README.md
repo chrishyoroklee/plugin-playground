@@ -46,15 +46,15 @@ settings ─▶ fxgen.py ─▶ patch JSON ─▶ patchc.py ─┬─▶ Effect.
   finds the device file beside it when it loads and is that device from then on.
 - **The helper** (`native/helper/`) opens a device file: it copies the runtime under the
   device's name, puts the file inside, and on macOS writes the Info.plist an Audio Unit
-  is listed by. On macOS it is `Plugin Playground.app` with the runtime inside it, on
-  Windows `Plugin Playground.exe`, and everywhere `plugin-playground-install` for a
+  is listed by. On macOS it is `Plugins Playground.app` with the runtime inside it, on
+  Windows `Plugins Playground.exe`, and everywhere `plugin-playground-install` for a
   terminal. The installer sets it to open `.ppdevice` files.
 - **The download** is the installer with the device inside it. The page cannot compile,
   but it can put a device into an installer CI has built (`src/plugin/stamp.ts`): next to
   the install script in a `.pkg` (whose table of contents it writes again), after the end
   of the setup `.exe` with a footer giving its length, or as one more file in the
   `.tar.gz`. Each installer, finding a device on itself, has the helper make it into
-  plugins once Plugin Playground is in. So a visitor downloads one file, and a device
+  plugins once Plugins Playground is in. So a visitor downloads one file, and a device
   never meets an older runtime than the one it came with.
 
 ```sh
@@ -65,8 +65,8 @@ npm run plugin -- --runtime --all --package downloads      # every preset checke
 
 | System  | Installer                             | What it installs | Where a device's plugins go |
 |---------|---------------------------------------|------------------|-----------------------------|
-| macOS   | `plugin-playground-macos.pkg`         | `Plugin Playground.app` in Applications | `~/Library/Audio/Plug-Ins` (Audio Unit, VST3, CLAP); a device inside the installer goes beside the app, in `/Library` when installed for every user |
-| Windows | `plugin-playground-windows-setup.exe` | the helper and runtime in Program Files | `Common Files\VST3\Plugin Playground` and the same under `CLAP`, which the installer makes writable by every user |
+| macOS   | `plugin-playground-macos.pkg`         | `Plugins Playground.app` in Applications | `~/Library/Audio/Plug-Ins` (Audio Unit, VST3, CLAP); a device inside the installer goes beside the app, in `/Library` when installed for every user |
+| Windows | `plugin-playground-windows-setup.exe` | the helper and runtime in Program Files | `Common Files\VST3\Plugins Playground` and the same under `CLAP`, which the installer makes writable by every user |
 | Linux   | `plugin-playground-linux.tar.gz`      | `install.sh` copies it to `~/.local/share/plugin-playground` | `~/.vst3` and `~/.clap` |
 
 Opening a device file needs no administrator and no tools (installing for every user
@@ -307,7 +307,7 @@ not directly with Max recordings.
   and under 20 seconds, so a crafted file can make a dull sound but not read outside a
   buffer, ask for gigabytes or crash the host. The plugin's window may fetch nothing
   (a content security policy) and takes only plain colours from a face.
-- On Windows the installer makes the two `Plugin Playground` plugin folders writable by
+- On Windows the installer makes the two `Plugins Playground` plugin folders writable by
   every user, so that opening a device file needs no administrator. On a computer
   shared with people you do not trust, that lets one of them put a plugin there that
   another's DAW would load. Installing per user instead is a change for later.

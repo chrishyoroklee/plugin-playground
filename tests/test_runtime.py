@@ -188,7 +188,7 @@ def test_a_name_with_anything_in_it_is_still_one_word():
     (lambda t: t.replace("f tanh", "f sorcery"), "newer"),
     (lambda t: t.replace("k 0 OnePole", "k 0 Wormhole"), "newer"),
     (lambda t: t[:t.index("@process")], "cut short"),
-    (lambda t: "hello\n" + t, "not a Plugin Playground device"),
+    (lambda t: "hello\n" + t, "not a Plugins Playground device"),
     (lambda t: t.replace("@process\n", "@process\n* 999999 4 8\n"), "cannot be read"),
 ])
 def test_a_device_the_runtime_cannot_run_is_refused_with_a_reason(both, tmp_path, damage, says):

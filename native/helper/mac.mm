@@ -1,4 +1,4 @@
-// Plugin Playground.app: the helper on macOS. The installer puts it in Applications and
+// Plugins Playground.app: the helper on macOS. The installer puts it in Applications and
 // macOS then opens .ppdevice files with it (see the document type in its Info.plist,
 // which scripts/plugin.py writes). Opening one makes the device's plugins from the
 // runtime inside this app (Contents/Resources/Runtime) and says so. That is all it does;
@@ -34,7 +34,7 @@ static bool say(NSString* title, NSString* detail, bool failed, bool offerSite) 
     alert.informativeText = detail;
     alert.alertStyle = failed ? NSAlertStyleWarning : NSAlertStyleInformational;
     [alert addButtonWithTitle:@"OK"];
-    if (offerSite) [alert addButtonWithTitle:@"Open Plugin Playground"];
+    if (offerSite) [alert addButtonWithTitle:@"Open Plugins Playground"];
     return [alert runModal] == NSAlertSecondButtonReturn;
 }
 
@@ -60,14 +60,14 @@ static void openDevices(NSArray<NSURL*>* urls) {
     if (done.count > 0) {
         NSString* title = done.count == 1 ? [NSString stringWithFormat:@"“%@” is installed", done[0]]
                                           : [NSString stringWithFormat:@"%lu plugins are installed", (unsigned long)done.count];
-        NSString* where = instrument ? @"Instrument ▸ AU Instruments ▸ Plugin Playground"
-                                     : @"Audio FX ▸ Audio Units ▸ Plugin Playground";
+        NSString* where = instrument ? @"Instrument ▸ AU Instruments ▸ Plugins Playground"
+                                     : @"Audio FX ▸ Audio Units ▸ Plugins Playground";
         NSString* detail = [NSString stringWithFormat:@"It is an Audio Unit, a VST3 and a CLAP plugin. Restart your DAW to see it. "
                                                       @"In Logic Pro and GarageBand it is under %@.%@",
                                                       where, problem ? [@"\n\n" stringByAppendingString:problem] : @""];
         say(title, detail, false, false);
     } else {
-        say(@"The plugin could not be installed", problem ?: @"That is not a Plugin Playground device.", true, false);
+        say(@"The plugin could not be installed", problem ?: @"That is not a Plugins Playground device.", true, false);
     }
 }
 
@@ -89,8 +89,8 @@ static void openDevices(NSArray<NSURL*>* urls) {
     // app opened on its own.
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         if (self->_opened) return;
-        if (say(@"Plugin Playground is installed",
-                @"Make an effect or an instrument on the Plugin Playground site and press Download. Open the file you "
+        if (say(@"Plugins Playground is installed",
+                @"Make an effect or an instrument on the Plugins Playground site and press Download. Open the file you "
                 @"get, and it becomes a plugin in every DAW on this Mac.",
                 false, true))
             [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:kSite]];

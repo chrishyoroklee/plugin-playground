@@ -20,7 +20,7 @@
 class Effect {
 public:
     // What a generated Effect.h has as constants. Here they follow the loaded device.
-    static inline const char* kName = "Plugin Playground";
+    static inline const char* kName = "Plugins Playground";
     static inline const char* kSlug = "plugin-playground";
     static inline int kNumParams = 0;
     static inline bool kHasTail = false;

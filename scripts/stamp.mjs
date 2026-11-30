@@ -1,4 +1,4 @@
-// stamp: put a device into Plugin Playground's installer, as the page's Download does.
+// stamp: put a device into Plugins Playground's installer, as the page's Download does.
 //
 //   node scripts/stamp.mjs SYSTEM INSTALLER DEVICE.ppdevice OUT [--name NAME] [--instrument]
 //   node scripts/stamp.mjs --read SYSTEM INSTALLER        # print the device an installer carries

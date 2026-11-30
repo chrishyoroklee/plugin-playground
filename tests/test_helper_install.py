@@ -30,7 +30,7 @@ if "plugin_cli" not in sys.modules:
     _spec.loader.exec_module(plugin)
 
 needs_compiler = pytest.mark.skipif(plugin.compiler() is None, reason="no C++ compiler")
-RUNTIME = "Plugin Playground Runtime"
+RUNTIME = "Plugins Playground Runtime"
 
 
 @pytest.fixture(scope="module")

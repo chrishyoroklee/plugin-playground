@@ -101,7 +101,7 @@ enum KernelType { kOnePole, kSvf, kBiquad, kDegrade, kComb, kAllpass, kCycle, kS
 
 // A device: everything a file says, checked, and ready to be run by any number of Vm.
 struct Device {
-    std::string name = "Plugin Playground", slug = "plugin-playground";
+    std::string name = "Plugins Playground", slug = "plugin-playground";
     bool instrument = false, tail = false;
     int voices = 0;
     bool steal = false;
@@ -217,7 +217,7 @@ inline bool Device::parse(const std::string& text, std::string* error) {
         if (error) *error = why;
         return false;
     };
-    const std::string newer = "this device needs a newer Plugin Playground: install the current one from the site";
+    const std::string newer = "this device needs a newer Plugins Playground: install the current one from the site";
 
     std::vector<int> kernelType, kernelIndex;  // by a kernel's number in the file
     Code* code = nullptr;
@@ -258,7 +258,7 @@ inline bool Device::parse(const std::string& text, std::string* error) {
         };
 
         if (!headed) {
-            if (w[0] != "ppdevice") return fail("this is not a Plugin Playground device file");
+            if (w[0] != "ppdevice") return fail("this is not a Plugins Playground device file");
             if (whole(1) > kFormat) return fail(newer);
             headed = true;
             continue;
@@ -368,7 +368,7 @@ inline bool Device::parse(const std::string& text, std::string* error) {
         }
         code->push_back(ins);
     }
-    if (!headed) return fail("this is not a Plugin Playground device file");
+    if (!headed) return fail("this is not a Plugins Playground device file");
     if (!ended) return fail("the device file is cut short");
     for (const Ins& ins : process)
         if (ins.op == kEvery && ins.k >= static_cast<int>(every.size())) return fail("the device file is cut short");
@@ -604,7 +604,7 @@ struct Book {
             }
             if (pieces.empty()) {
                 // Nothing but blank lines may come before the first program.
-                if (bare.find_first_not_of(" \t") != std::string::npos) return fail("this is not a Plugin Playground device file");
+                if (bare.find_first_not_of(" \t") != std::string::npos) return fail("this is not a Plugins Playground device file");
                 continue;
             }
             pieces.back() += line;
@@ -612,7 +612,7 @@ struct Book {
             if (bare == "@end") inside = false;
             else if (!inside) after.push_back(bare);
         }
-        if (pieces.empty()) return fail("this is not a Plugin Playground device file");
+        if (pieces.empty()) return fail("this is not a Plugins Playground device file");
         // The synth, with every effect its presets add, is 40.
         if (pieces.size() > 256) return fail("the device file holds too many programs");
         for (const std::string& piece : pieces) {

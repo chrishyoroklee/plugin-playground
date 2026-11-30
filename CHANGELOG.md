@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Changed**: the name is now Plugins Playground: the site, the installers, the app (Plugins
+  Playground.app or .exe), the runtime, and the maker a DAW lists the plugins under. On
+  macOS the installer takes out an older Plugin Playground.app, if it is ours. What a DAW
+  knows a plugin by is unchanged (its id, the Audio Unit code), so plugins installed
+  before are the same plugins.
 - **New**: optional accounts. Everything works signed out, and nothing is kept between
   visits. Signed in with Google, the plugins you save are listed under My plugins, the
   device you were editing is picked up on your next visit, and your Learn progress follows

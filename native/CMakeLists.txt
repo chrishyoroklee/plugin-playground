@@ -129,7 +129,7 @@ if(FX_BUILD_PLUGIN)
         COPY_AFTER_BUILD FALSE
         PLUGIN_FORMATS ${FX_FORMATS}
         ASSET_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/products"
-        AUV2_MANUFACTURER_NAME "Plugin Playground"
+        AUV2_MANUFACTURER_NAME "Plugins Playground"
         AUV2_MANUFACTURER_CODE "PlPg"
         AUV2_SUBTYPE_CODE "${FX_AU_SUBTYPE}"
         AUV2_INSTRUMENT_TYPE "${FX_AU_TYPE}"
@@ -169,11 +169,11 @@ if(FX_RUNTIME)
     if(WIN32)
         add_executable(fx_helper_win WIN32 helper/windows.cpp)
         target_link_libraries(fx_helper_win PRIVATE fx_effect shell32)
-        set_target_properties(fx_helper_win PROPERTIES OUTPUT_NAME "Plugin Playground")
+        set_target_properties(fx_helper_win PROPERTIES OUTPUT_NAME "Plugins Playground")
         add_dependencies(fx_helper fx_helper_win)
     endif()
     if(APPLE)
-        # The binary of Plugin Playground.app; scripts/plugin.py builds the bundle round it.
+        # The binary of Plugins Playground.app; scripts/plugin.py builds the bundle round it.
         add_executable(fx_helper_app helper/mac.mm)
         target_link_libraries(fx_helper_app PRIVATE fx_effect "-framework Cocoa")
         target_compile_options(fx_helper_app PRIVATE -fobjc-arc)

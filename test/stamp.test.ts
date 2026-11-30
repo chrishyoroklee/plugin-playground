@@ -1,4 +1,4 @@
-// The page's Download: Plugin Playground's installer with a device put inside it
+// The page's Download: Plugins Playground's installer with a device put inside it
 // (src/plugin/stamp.ts). The installers here are small stand-ins laid out as the real
 // ones are (test/fixtures/make.sh); the .pkg is Apple's own pkgbuild and productbuild.
 // Each stamped file is read back here by other means than stamp.ts's: Node's zlib and

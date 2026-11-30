@@ -1,4 +1,4 @@
-// Plugin Playground.exe: the helper on Windows. The installer puts it in Program Files
+// Plugins Playground.exe: the helper on Windows. The installer puts it in Program Files
 // and sets Windows to open .ppdevice files with it. Opening one makes the device's
 // plugins from the runtime in the folder next to this program (Runtime) and says so in a
 // message box. Opened on its own it says what it is for.
@@ -48,9 +48,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
 
     if (!argv || argc < 2) {
         MessageBoxW(nullptr,
-                    L"Make an effect or an instrument on the Plugin Playground site and press Download. "
+                    L"Make an effect or an instrument on the Plugins Playground site and press Download. "
                     L"Open the file you get, and it becomes a plugin in every DAW on this PC.",
-                    L"Plugin Playground is installed", MB_OK | MB_ICONINFORMATION);
+                    L"Plugins Playground is installed", MB_OK | MB_ICONINFORMATION);
         return 0;
     }
 
@@ -74,7 +74,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         MessageBoxW(nullptr, text.c_str(), title.c_str(), MB_OK | MB_ICONINFORMATION);
         return 0;
     }
-    MessageBoxW(nullptr, problem.empty() ? L"That is not a Plugin Playground device." : problem.c_str(),
+    MessageBoxW(nullptr, problem.empty() ? L"That is not a Plugins Playground device." : problem.c_str(),
                 L"The plugin could not be installed", MB_OK | MB_ICONWARNING);
     return 1;
 }

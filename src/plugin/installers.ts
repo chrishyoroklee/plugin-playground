@@ -1,10 +1,10 @@
 // Getting a device into a DAW: what the page knows about each system it installs on.
 //
 // A plugin is compiled code, which a page cannot make. So the compiled part is the same
-// for every device: Plugin Playground, a plugin that runs any device and a helper that
+// for every device: Plugins Playground, a plugin that runs any device and a helper that
 // makes a device into plugins. CI builds its installer for each system (scripts/plugin.py,
 // --runtime --package). The page writes the device (patchc.py) and puts it inside that
-// installer (stamp.ts): one download, which installs Plugin Playground and the plugin.
+// installer (stamp.ts): one download, which installs Plugins Playground and the plugin.
 //
 // This file is the page's side of that: what each system needs, how to tell which system
 // the browser is on, and whether to let the download go ahead.
@@ -28,7 +28,7 @@ export interface SystemInfo {
   versions: VersionChoice[];
   /** What to do with the download, and what it installs. `{name}` is the device, `{where}` is where Logic lists it. */
   steps: string;
-  /** What opening a device file alone does, where Plugin Playground is installed already. */
+  /** What opening a device file alone does, where Plugins Playground is installed already. */
   opens: string;
   /** The builds are not signed with a paid developer certificate: what the system says, and the way past it. */
   unsigned: string;
@@ -186,7 +186,7 @@ export function checkSystem(system: SystemId, version: string, machine: Machine)
 
 // ── the device file ─────────────────────────────────────────────────────────────
 
-/** The installer of Plugin Playground for each system that has one, as the site lists them. */
+/** The installer of Plugins Playground for each system that has one, as the site lists them. */
 export type RuntimeFiles = Partial<Record<SystemId, string>>;
 
 /** A device's name as the name of its file: nothing a file system minds. */

@@ -1,4 +1,4 @@
-# Plugin Playground
+# Plugins Playground
 
 Make an audio plugin in the browser, hear it, and download it.
 
@@ -61,10 +61,10 @@ remembered. Nothing else leaves your computer.
   pick your system (macOS, Windows or Linux) and its version, and the page checks it and
   gives you an installer named after your device, a preset or a chain of your own. Open
   it and it installs as a plugin in every DAW on the machine, under the name you gave it,
-  with every dial where it stood, together with Plugin Playground, which runs it. A
+  with every dial where it stood, together with Plugins Playground, which runs it. A
   plugin's file holds its presets too: on macOS the plugin opens with the same face it
   has on the page and a preset menu along its top; on Windows and Linux the DAW shows its
-  own sliders for now, and no menu. With Plugin Playground installed already, the device
+  own sliders for now, and no menu. With Plugins Playground installed already, the device
   file alone does the same.
 - **Edit**, above the device, unlocks it. Drag an effect's card to move it, press its x to
   take it out, pick its type on the card, and add another with **+ Effect**. **+ Knob**

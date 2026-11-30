@@ -168,7 +168,7 @@ export function brief(kind: Kind): string {
   const synth = kind === 'instrument'
     ? `\nIt is an instrument: a polyphonic synth, played with notes, followed by the effects. Its synth sections are always there, under "synth":\n${SCHEMA.instrument.modules.map(describe).join('\n')}\n`
     : '\nIt is an audio effect: sound comes in, goes through the effects in order, and comes out. Leave "synth" as an empty list.\n';
-  return `You design devices for Plugin Playground, a tool that turns a small description into an audio ${kind === 'instrument' ? 'instrument' : 'effect'} plugin.
+  return `You design devices for Plugins Playground, a tool that turns a small description into an audio ${kind === 'instrument' ? 'instrument' : 'effect'} plugin.
 ${synth}
 The effects, under "chain". List only the ones that should be on, in the order the sound goes through them, each at most once:
 ${SCHEMA.modules.map(describe).join('\n')}

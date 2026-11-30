@@ -1,6 +1,6 @@
-// One download that is the plugin: Plugin Playground's installer with a device inside.
+// One download that is the plugin: Plugins Playground's installer with a device inside.
 //
-// CI builds Plugin Playground's installer for each system (scripts/plugin.py, --runtime
+// CI builds Plugins Playground's installer for each system (scripts/plugin.py, --runtime
 // --package). Each one installs the runtime and, if it carries a device, makes that
 // device into plugins straight away. The page cannot compile, but it can put a device
 // into an installer that is already built, which is what this file does:
@@ -36,7 +36,7 @@ export function installerFileName(system: StampSystem, name: string): string {
   return `${slug}-linux.tar.gz`;
 }
 
-/** `template` (this system's installer of Plugin Playground) with `device` inside it. */
+/** `template` (this system's installer of Plugins Playground) with `device` inside it. */
 export async function stampInstaller(system: StampSystem, template: Uint8Array, device: StampedDevice): Promise<Uint8Array> {
   if (system === 'macos') return stampPkg(template, device);
   if (system === 'windows') return stampExe(template, device);
@@ -107,11 +107,11 @@ async function stampPkg(template: Uint8Array, device: StampedDevice): Promise<Ui
   const name = xmlEscape(device.name);
   const distribution = text(await xar.read('Distribution')).replace(/<title>[^<]*<\/title>/, () => `<title>${name}</title>`);
   await xar.write('Distribution', utf8.encode(distribution), true);
-  const where = device.instrument ? 'Instrument, AU Instruments, Plugin Playground' : 'Audio FX, Audio Units, Plugin Playground';
+  const where = device.instrument ? 'Instrument, AU Instruments, Plugins Playground' : 'Audio FX, Audio Units, Plugins Playground';
   const welcome =
-    `<p><b>${name}</b> is ${device.instrument ? 'an instrument' : 'an effect'} made with Plugin Playground.</p>` +
+    `<p><b>${name}</b> is ${device.instrument ? 'an instrument' : 'an effect'} made with Plugins Playground.</p>` +
     '<p>This installs it as an Audio Unit, a VST3 and a CLAP plugin, so every DAW on this Mac can use it, ' +
-    'together with Plugin Playground, which runs it.</p>' +
+    'together with Plugins Playground, which runs it.</p>' +
     `<p>When it has finished, restart your DAW. In Logic Pro and GarageBand it is under <b>${where}</b>.</p>`;
   await xar.write('welcome.html', utf8.encode(
     `<html><body style="font: 13px -apple-system, sans-serif">${welcome}</body></html>`), true);

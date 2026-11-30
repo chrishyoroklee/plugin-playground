@@ -1,7 +1,7 @@
 Third-party notices
 ===================
 
-Plugin Playground is built on the software below, under these licences. The plugins it
+Plugins Playground is built on the software below, under these licences. The plugins it
 installs contain CLAP, clap-wrapper, the VST 3 SDK and (on macOS) the AudioUnitSDK, and
 their window uses DM Mono. The site contains MaxPyLang, the Anthropic SDK and the two
 DM faces. Pyodide (MPL 2.0) is loaded by the page from its own CDN and is not part of
@@ -9,7 +9,7 @@ what is distributed here; the audio samples are CC0 (public/samples/fx/CREDITS.m
 
 
 ==============================================================================
-Plugin Playground
+Plugins Playground
 Everything here, the site and the plugins (MIT).
 ------------------------------------------------------------------------------
 

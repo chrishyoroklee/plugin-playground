@@ -790,13 +790,13 @@ const clap_plugin_descriptor_t* descriptor() {
         CLAP_VERSION_INIT,
         id.c_str(),
         Effect::kName,
-        "Plugin Playground",
+        "Plugins Playground",
         "https://github.com/chrishyoroklee/plugin-playground",
         "",
         "",
         FX_VERSION,
-        Effect::kIsInstrument ? "An instrument made with Plugin Playground, from a Max patch."
-                              : "An audio effect made with Plugin Playground, from a Max patch.",
+        Effect::kIsInstrument ? "An instrument made with Plugins Playground, from a Max patch."
+                              : "An audio effect made with Plugins Playground, from a Max patch.",
         Effect::kIsInstrument ? kInstrumentFeatures : kEffectFeatures,
     };
     return &desc;
@@ -849,7 +849,7 @@ bool fx_entry_init(const char*) {
     std::string why;
     const std::string file = fxlocate::deviceFile();
     if (file.empty() || !Effect::loadFile(file, &why)) {
-        std::fprintf(stderr, "Plugin Playground: %s\n", file.empty() ? "this plugin has no device file" : why.c_str());
+        std::fprintf(stderr, "Plugins Playground: %s\n", file.empty() ? "this plugin has no device file" : why.c_str());
         return false;
     }
     return true;

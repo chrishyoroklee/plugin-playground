@@ -293,7 +293,7 @@ async function check(name, url) {
       note(amxdBytes.subarray(0, 4).toString('latin1') === 'ampf' && amxdBytes.length > 4000, `${tab}: the Max for Live device downloads`,
         `${amxd.suggestedFilename()}, ${amxdBytes.length} bytes`);
       if (!(await page.locator('#downloads.open').count())) await page.locator('#btn-download').click();
-      // The device file alone is under "Have Plugin Playground already?".
+      // The device file alone is under "Have Plugins Playground already?".
       if (!(await page.locator('#dl-more[open]').count())) await page.locator('#dl-more summary').click();
       const [dev] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.locator('#dl-device').click()]);
       const text = (await readFile(await dev.path())).toString('utf8');
@@ -305,7 +305,7 @@ async function check(name, url) {
       note(presets >= 1 && /\ncurrent -?\d+\n$/.test(text) && /^ppdevice 1\nruntime 4\n/.test(text), `${tab}: the file holds the plugin's presets`,
         `${presets} presets, ${programs} programs`);
       const href = await page.locator('#dl-installer').getAttribute('href');
-      note(!!href && /plugin-playground-(macos|windows|linux)/.test(href), `${tab}: Plugin Playground on its own is offered`, href ?? 'no link');
+      note(!!href && /plugin-playground-(macos|windows|linux)/.test(href), `${tab}: Plugins Playground on its own is offered`, href ?? 'no link');
       // The plugin, for each system: its installer with that same device inside it.
       const name = await page.evaluate(() => document.getElementById('name').value);
       for (const [system, label] of [['macos', 'macOS'], ['windows', 'Windows'], ['linux', 'Linux']]) {

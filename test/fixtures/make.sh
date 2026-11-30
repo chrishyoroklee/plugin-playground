@@ -1,5 +1,5 @@
 #!/bin/sh
-# Small stand-ins for Plugin Playground's three installers, laid out as scripts/plugin.py
+# Small stand-ins for Plugins Playground's three installers, laid out as scripts/plugin.py
 # lays out the real ones, for the tests of the page's Download (test/stamp.test.ts) and
 # for sitecheck when the site has no real installers built. The .pkg is made by Apple's
 # own pkgbuild and productbuild, so it needs a Mac; run this from the repository root:
@@ -18,13 +18,13 @@ mkdir -p "$work/root/Applications/Stand-in.app/Contents" "$work/scripts" "$work/
 printf 'stand-in\n' > "$work/root/Applications/Stand-in.app/Contents/Info.txt"
 printf '#!/bin/sh\necho "stand-in postinstall"\nexit 0\n' > "$work/scripts/postinstall"
 chmod 755 "$work/scripts/postinstall"
-printf '<html><body>Plugin Playground</body></html>' > "$work/resources/welcome.html"
+printf '<html><body>Plugins Playground</body></html>' > "$work/resources/welcome.html"
 pkgbuild --root "$work/root" --scripts "$work/scripts" --identifier com.plugin-playground.helper \
     --version 0.1.0 --install-location / "$work/parts/plugins.pkg" >/dev/null
 cat > "$work/distribution.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-  <title>Plugin Playground</title>
+  <title>Plugins Playground</title>
   <welcome file="welcome.html" mime-type="text/html"/>
   <domains enable_localSystem="true" enable_currentUserHome="true"/>
   <choices-outline><line choice="plugins"/></choices-outline>

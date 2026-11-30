@@ -291,8 +291,8 @@ def _run(cmd, what, **kwargs):
 # the helper that makes a named plugin of it for a device. This is what lets the page
 # hand out any device at all: it writes the device file, and nothing is compiled.
 
-RUNTIME_NAME = "Plugin Playground Runtime"
-APP_NAME = "Plugin Playground"
+RUNTIME_NAME = "Plugins Playground Runtime"
+APP_NAME = "Plugins Playground"
 HELPER = "plugin-playground-install" + (".exe" if os.name == "nt" else "")
 
 
@@ -310,7 +310,7 @@ def build_runtime(out, log=print):
 
         plugin-playground-install        the helper, for a terminal
         hostcheck                        for check_runtime()
-        Runtime/Plugin Playground Runtime.clap, .vst3
+        Runtime/Plugins Playground Runtime.clap, .vst3
         Runtime/effect/, Runtime/instrument/    macOS: the Audio Unit, which says in its
                                                 code whether it takes notes
     """
@@ -378,7 +378,7 @@ APP_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
-			<key>CFBundleTypeName</key><string>Plugin Playground Device</string>
+			<key>CFBundleTypeName</key><string>Plugins Playground Device</string>
 			<key>CFBundleTypeRole</key><string>Viewer</string>
 			<key>LSHandlerRank</key><string>Owner</string>
 			<key>LSItemContentTypes</key><array><string>{type}</string></array>
@@ -388,7 +388,7 @@ APP_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key><string>{type}</string>
-			<key>UTTypeDescription</key><string>Plugin Playground Device</string>
+			<key>UTTypeDescription</key><string>Plugins Playground Device</string>
 			<key>UTTypeConformsTo</key><array><string>public.data</string></array>
 			<key>UTTypeTagSpecification</key>
 			<dict>
@@ -403,7 +403,7 @@ APP_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 
 def _mac_app(home):
     """
-    Plugin Playground.app: the helper as macOS wants it, with the runtime inside it, so
+    Plugins Playground.app: the helper as macOS wants it, with the runtime inside it, so
     one thing is installed and it works from wherever it is put. Its Info.plist is what
     tells macOS to open .ppdevice files with it.
     """
@@ -572,9 +572,9 @@ def package_macos(made, found, target, work):
 
 
     name = _xml(made["name"])
-    where = ("Instrument > AU Instruments > Plugin Playground" if made["kind"] == "instrument"
-             else "Audio FX > Audio Units > Plugin Playground")
-    welcome = ("<p><b>%s</b> is %s, made with Plugin Playground.</p>"
+    where = ("Instrument > AU Instruments > Plugins Playground" if made["kind"] == "instrument"
+             else "Audio FX > Audio Units > Plugins Playground")
+    welcome = ("<p><b>%s</b> is %s, made with Plugins Playground.</p>"
                "<p>This installs it as %s, so every host on this Mac can use it.</p>"
                "<p>When it has finished, restart your host. In Logic Pro and GarageBand it is under "
                "<b>%s</b>.</p>"
@@ -675,10 +675,10 @@ def package_windows(made, found, target, work):
         "AppId=PluginPlayground.%s" % made["slug"],
         "AppName=%s" % q(made["name"]),
         "AppVersion=%s" % VERSION,
-        "AppVerName=%s (Plugin Playground)" % q(made["name"]),
-        "AppPublisher=Plugin Playground",
+        "AppVerName=%s (Plugins Playground)" % q(made["name"]),
+        "AppPublisher=Plugins Playground",
         "CreateAppDir=no",
-        "UninstallFilesDir={commonpf64}\\Plugin Playground\\%s" % made["slug"],
+        "UninstallFilesDir={commonpf64}\\Plugins Playground\\%s" % made["slug"],
         "PrivilegesRequired=admin",
         "DisableProgramGroupPage=yes",
         "DisableWelcomePage=no",
@@ -689,7 +689,7 @@ def package_windows(made, found, target, work):
         "OutputBaseFilename=%s" % target.name[:-len(".exe")],
         "",
         "[Messages]",
-        "WelcomeLabel2=This installs %s, %s made with Plugin Playground, as %s.%%n%%n"
+        "WelcomeLabel2=This installs %s, %s made with Plugins Playground, as %s.%%n%%n"
         "When it has finished, rescan plugins in your host." % (
             q(made["name"]), _what(made), _listed(FORMAT_NAMES[f] for f in ("vst3", "clap") if f in found)),
         "",
@@ -730,7 +730,7 @@ def package_linux(made, found, target, work):
     script.write_text(INSTALL_SH.format(name=made["name"], steps="\n".join(steps)), encoding="utf-8")
     script.chmod(0o755)
     (top / "README.txt").write_text(
-        "%s\n%s\n%s, made with Plugin Playground.\n\nTo install it, run this in a terminal, in this folder:\n\n"
+        "%s\n%s\n%s, made with Plugins Playground.\n\nTo install it, run this in a terminal, in this folder:\n\n"
         "    sh install.sh\n\nIt copies the VST3 into ~/.vst3 and the CLAP into ~/.clap. Then rescan plugins in\n"
         "your host. `sh install.sh --remove` takes it out again.\n"
         % (made["name"], "=" * len(made["name"]), _what(made).capitalize()), encoding="utf-8")
@@ -740,7 +740,7 @@ def package_linux(made, found, target, work):
 
 # ── the one installer of the runtime ────────────────────────────────────────────
 #
-# Plugin Playground itself: the runtime plugin and the helper, which it sets to open
+# Plugins Playground itself: the runtime plugin and the helper, which it sets to open
 # .ppdevice files. The site's Download is this installer with a device put inside it
 # (src/plugin/stamp.ts), which it makes into plugins as it installs; on its own, it is
 # offered for opening device files with.
@@ -768,7 +768,7 @@ def package_runtime(home, folder):
 
 def package_runtime_macos(home, target, work):
     """
-    A .pkg that puts Plugin Playground.app in Applications (the machine's, or this user's
+    A .pkg that puts Plugins Playground.app in Applications (the machine's, or this user's
     if "for me only" is chosen). The app is sealed with a signature on the way in: ad hoc
     unless FX_CODESIGN_IDENTITY names a Developer ID.
     """
@@ -784,7 +784,7 @@ def package_runtime_macos(home, target, work):
         if bundle.is_dir() and bundle.suffix in (".clap", ".vst3", ".component"):
             _run(sign + [bundle], "codesign")
     _run(sign + [app], "codesign")
-    welcome = ("<p><b>Plugin Playground</b> turns the effects and instruments you make on the site into "
+    welcome = ("<p><b>Plugins Playground</b> turns the effects and instruments you make on the site into "
                "plugins for every DAW on this Mac: Audio Unit, VST3 and CLAP.</p>"
                "<p>With this installed, a device file from the site (a .ppdevice) becomes a plugin when you open "
                "it, under the name you gave it. Most people never need this on its own: each plugin the site's "
@@ -799,8 +799,16 @@ def package_runtime_macos(home, target, work):
 # The page's Download puts a device next to this script (src/plugin/stamp.ts). Then the
 # device is made into plugins too, beside the app: in /Library for every user, or in that
 # user's ~/Library. A device that cannot be made fails the install, so Installer says so.
+#
+# Up to 0.1.0 beta 1 the app was called Plugin Playground. That copy is taken out, so two
+# apps do not both claim .ppdevice files, but only when it is ours (its bundle id says so).
 MAC_POSTINSTALL = """\
 app="${2%%/}/Applications/%(app)s.app"
+old="${2%%/}/Applications/Plugin Playground.app"
+if [ "$(/usr/bin/defaults read "$old/Contents/Info" CFBundleIdentifier 2>/dev/null)" = "com.plugin-playground.helper" ]; then
+    "%(lsregister)s" -u "$old" >/dev/null 2>&1
+    rm -rf "$old"
+fi
 "%(lsregister)s" -f "$app" >/dev/null 2>&1
 device="$(dirname "$0")/device.ppdevice"
 if [ -f "$device" ]; then
@@ -824,7 +832,7 @@ def package_runtime_windows(home, target, work):
         "AppId=PluginPlayground.Runtime",
         "AppName=%s" % APP_NAME,
         "AppVersion=%s" % VERSION,
-        "AppPublisher=Plugin Playground",
+        "AppPublisher=Plugins Playground",
         "DefaultDirName={commonpf64}\\%s" % APP_NAME,
         "DisableDirPage=yes",
         "DisableProgramGroupPage=yes",
@@ -838,7 +846,7 @@ def package_runtime_windows(home, target, work):
         "OutputBaseFilename=%s" % target.name[:-len(".exe")],
         "",
         "[Messages]",
-        "WelcomeLabel2=Plugin Playground turns the effects and instruments you make on the site into VST3 and CLAP "
+        "WelcomeLabel2=Plugins Playground turns the effects and instruments you make on the site into VST3 and CLAP "
         "plugins for every DAW on this PC.%n%nWith this installed, a device file from the site (a .ppdevice) becomes a "
         "plugin when you open it, under the name you gave it. Most people never need this on its own: each plugin the "
         "site's Download gives you includes it.",
@@ -857,7 +865,7 @@ def package_runtime_windows(home, target, work):
         'Root: HKLM; Subkey: "Software\\Classes\\.ppdevice"; ValueType: string; ValueName: ""; '
         'ValueData: "PluginPlayground.Device"; Flags: uninsdeletevalue',
         'Root: HKLM; Subkey: "Software\\Classes\\PluginPlayground.Device"; ValueType: string; ValueName: ""; '
-        'ValueData: "Plugin Playground Device"; Flags: uninsdeletekey',
+        'ValueData: "Plugins Playground Device"; Flags: uninsdeletekey',
         'Root: HKLM; Subkey: "Software\\Classes\\PluginPlayground.Device\\shell\\open\\command"; ValueType: string; '
         'ValueName: ""; ValueData: """{app}\\%s.exe"" ""%%1"""' % APP_NAME,
         "",
@@ -871,7 +879,7 @@ def package_runtime_windows(home, target, work):
 # The setup's own code. The page's Download puts a device after the end of the setup
 # program (src/plugin/stamp.ts): its bytes, then PPDEVICE and their length in 12 digits.
 # When the setup finds that on itself, it says it is installing a plugin, and once
-# Plugin Playground is in, has the helper make the device into plugins. Setup reads the
+# Plugins Playground is in, has the helper make the device into plugins. Setup reads the
 # whole of its own file to find it: a few megabytes.
 WINDOWS_CODE = """[Code]
 var
@@ -907,8 +915,8 @@ begin
   if HasDevice then
   begin
     WizardForm.WelcomeLabel1.Caption := 'Install your plugin';
-    WizardForm.WelcomeLabel2.Caption := 'This installs the plugin you made on the Plugin Playground site as a VST3 and a CLAP plugin '
-      + 'for every DAW on this PC, together with Plugin Playground, which runs it.';
+    WizardForm.WelcomeLabel2.Caption := 'This installs the plugin you made on the Plugins Playground site as a VST3 and a CLAP plugin '
+      + 'for every DAW on this PC, together with Plugins Playground, which runs it.';
   end;
 end;
 
@@ -940,7 +948,7 @@ end;
 
 
 LINUX_INSTALL = """#!/bin/sh
-# Installs Plugin Playground for this user. `sh install.sh --remove` takes it out again
+# Installs Plugins Playground for this user. `sh install.sh --remove` takes it out again
 # (the plugins you made stay in ~/.vst3 and ~/.clap).
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -953,7 +961,7 @@ mime="$data/mime/packages/plugin-playground.xml"
 if [ "$1" = "--remove" ]; then
     rm -rf "$home" "$bin/plugin-playground-install" "$desktop" "$mime"
     command -v update-mime-database >/dev/null 2>&1 && update-mime-database "$data/mime" >/dev/null 2>&1 || true
-    echo "Removed Plugin Playground."
+    echo "Removed Plugins Playground."
     exit 0
 fi
 
@@ -968,7 +976,7 @@ cat > "$mime" <<XML
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-plugin-playground-device">
-    <comment>Plugin Playground device</comment>
+    <comment>Plugins Playground device</comment>
     <glob pattern="*.ppdevice"/>
   </mime-type>
 </mime-info>
@@ -976,8 +984,8 @@ XML
 cat > "$desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Plugin Playground
-Comment=Install a Plugin Playground device as a plugin
+Name=Plugins Playground
+Comment=Install a Plugins Playground device as a plugin
 Exec="$home/plugin-playground-open" %f
 MimeType=application/x-plugin-playground-device;
 NoDisplay=true
@@ -993,7 +1001,7 @@ if [ -f "$here/device.ppdevice" ]; then
     exit 0
 fi
 
-echo "Installed Plugin Playground."
+echo "Installed Plugins Playground."
 echo "Open a .ppdevice from the site to make it a plugin, or run:"
 echo "    plugin-playground-install \\"My Effect.ppdevice\\""
 case ":$PATH:" in *":$bin:"*) ;; *) echo "($bin is not on your PATH; the full path is $home/plugin-playground-install)";; esac
@@ -1005,8 +1013,8 @@ LINUX_OPEN = """#!/bin/sh
 here=$(cd "$(dirname "$0")" && pwd)
 out=$("$here/plugin-playground-install" "$1" 2>&1)
 status=$?
-if command -v notify-send >/dev/null 2>&1; then notify-send "Plugin Playground" "$out"
-elif command -v zenity >/dev/null 2>&1; then zenity --info --title="Plugin Playground" --text="$out"
+if command -v notify-send >/dev/null 2>&1; then notify-send "Plugins Playground" "$out"
+elif command -v zenity >/dev/null 2>&1; then zenity --info --title="Plugins Playground" --text="$out"
 else echo "$out"
 fi
 exit $status
@@ -1026,7 +1034,7 @@ def package_runtime_linux(home, target, work):
         (top / name).write_text(text, encoding="utf-8")
         (top / name).chmod(0o755)
     (top / "README.txt").write_text(
-        "Plugin Playground\n=================\nTurns the effects and instruments you make on the site into VST3 and CLAP\n"
+        "Plugins Playground\n==================\nTurns the effects and instruments you make on the site into VST3 and CLAP\n"
         "plugins.\n\nTo install it, run this in a terminal, in this folder:\n\n    sh install.sh\n\n"
         "If you downloaded a plugin from the site, its device.ppdevice is in this folder, and install.sh\n"
         "makes it into plugins too.\n\n"
@@ -1323,7 +1331,7 @@ def main(argv=None):
     if args.runtime:
         try:
             out = Path(args.out)
-            print("Plugin Playground runtime")
+            print("Plugins Playground runtime")
             home = build_runtime(out)
             print("  built %s" % home)
             chosen = [find_preset(args.preset)["settings"]] if args.preset else \
