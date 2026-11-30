@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Changed**: the site is at <https://pluginsplayground.com/>. The old address sends you there.
 - **Changed**: the name is now Plugins Playground: the site, the installers, the app (Plugins
   Playground.app or .exe), the runtime, and the maker a DAW lists the plugins under. On
   macOS the installer takes out an older Plugin Playground.app, if it is ours. What a DAW

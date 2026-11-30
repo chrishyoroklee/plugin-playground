@@ -20,7 +20,7 @@ Make an audio plugin in the browser, hear it, and download it.
 Either one downloads as a **Max for Live device** (`.amxd`) for Ableton Live, or as a
 **VST3, CLAP or Audio Unit plugin** for any other host.
 
-Try it at <https://chrishyoroklee.github.io/plugin-playground/>.
+Try it at <https://pluginsplayground.com/>.
 
 **This is a beta** (0.1.0 beta 1). If something breaks or sounds wrong,
 [tell us](https://github.com/chrishyoroklee/plugin-playground/issues/new?template=problem.yml):

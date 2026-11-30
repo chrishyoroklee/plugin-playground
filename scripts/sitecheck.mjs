@@ -2,7 +2,7 @@
 //
 //   node scripts/sitecheck.mjs                         # the built site in dist/, served here, in Chromium
 //   node scripts/sitecheck.mjs --browser webkit        # ...or firefox, or all
-//   node scripts/sitecheck.mjs --url https://chrishyoroklee.github.io/plugin-playground/
+//   node scripts/sitecheck.mjs --url https://pluginsplayground.com/
 //   node scripts/sitecheck.mjs --quick                 # a handful of presets, not every one
 //
 // The unit tests hold the pieces. This holds the page: that it loads and starts Python,

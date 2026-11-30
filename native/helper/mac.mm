@@ -13,7 +13,7 @@
 
 namespace fs = std::filesystem;
 
-static NSString* const kSite = @"https://chrishyoroklee.github.io/plugin-playground/";
+static NSString* const kSite = @"https://pluginsplayground.com/";
 
 static fs::path runtimeFolder() {
     return fs::path([[[NSBundle mainBundle] resourcePath] fileSystemRepresentation]) / "Runtime";
