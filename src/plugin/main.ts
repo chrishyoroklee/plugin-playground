@@ -77,6 +77,8 @@ const parked: Partial<Record<Kind, { settings: Settings; preset: string | undefi
 let runtime: RuntimeFiles = {};
 /** Learn is open: the side panel is a lesson, and the device on the page is the lesson's. */
 let learning = false;
+/** True while the About tab is open. */
+let reading = false;
 // Last, because choosing the starting device also sets the preset and sample above.
 /** The page was opened from a link to a device: that device is what the visitor came for. */
 const hadLink = /^#s=/.test(location.hash);
@@ -1128,9 +1130,10 @@ function renderSide(): void {
 /** Show the page for the kind of device in `settings`: its tab, its controls, its way of being played. */
 function renderKind(): void {
   const instrument = kind() === 'instrument';
-  $('mode-effect').setAttribute('aria-selected', String(!learning && !instrument));
-  $('mode-instrument').setAttribute('aria-selected', String(!learning && instrument));
-  $('mode-learn').setAttribute('aria-selected', String(learning));
+  $('mode-effect').setAttribute('aria-selected', String(!reading && !learning && !instrument));
+  $('mode-instrument').setAttribute('aria-selected', String(!reading && !learning && instrument));
+  $('mode-learn').setAttribute('aria-selected', String(!reading && learning));
+  $('mode-about').setAttribute('aria-selected', String(reading));
   document.body.classList.toggle('is-learning', learning);
   $('pane-learn').hidden = !learning;
   document.body.dataset.kind = kind();
@@ -1173,6 +1176,19 @@ async function setKind(next: Kind, keepDevice = false): Promise<void> {
   renderSide();
   renderDownloads();
   scheduleBuild();
+}
+
+// ── about ───────────────────────────────────────────────────────────────────────
+
+/** Open or close the About tab. It covers the page; what was on it is left as it was. */
+function setAbout(on: boolean): void {
+  if (on === reading) return;
+  reading = on;
+  if (on) void setPlaying(false); // the device is out of sight, so it should not be heard
+  $('about').hidden = !on;
+  document.body.classList.toggle('is-about', on);
+  renderKind();
+  if (on) window.scrollTo(0, 0);
 }
 
 // ── learn ───────────────────────────────────────────────────────────────────────
@@ -1712,9 +1728,11 @@ function init(): void {
   renderDownloads();
   setView('device');
 
-  $('mode-effect').addEventListener('click', () => void setKind('effect'));
-  $('mode-instrument').addEventListener('click', () => void setKind('instrument'));
-  $('mode-learn').addEventListener('click', startLearning);
+  $('mode-effect').addEventListener('click', () => { setAbout(false); void setKind('effect'); });
+  $('mode-instrument').addEventListener('click', () => { setAbout(false); void setKind('instrument'); });
+  $('mode-learn').addEventListener('click', () => { setAbout(false); startLearning(); });
+  $('mode-about').addEventListener('click', () => setAbout(true));
+  $('about-start').addEventListener('click', () => { setAbout(false); void setKind('effect'); });
 
   // Playing an instrument: the phrase the play button loops, a MIDI keyboard, and A S D F.
   const phrase = $<HTMLSelectElement>('phrase');
@@ -1729,7 +1747,7 @@ function init(): void {
       () => toast('This browser would not open MIDI. Chrome and Edge can, if you allow it.'),
     );
   });
-  keyboard.listenToComputerKeys(() => kind() === 'instrument');
+  keyboard.listenToComputerKeys(() => kind() === 'instrument' && !reading);
   keyboard.onOctave = (name) => { $('octave').textContent = name; };
   $('octave-down').addEventListener('click', () => keyboard.shiftOctave(-1));
   $('octave-up').addEventListener('click', () => keyboard.shiftOctave(1));
@@ -1861,6 +1879,14 @@ function init(): void {
     (document.activeElement as HTMLElement | null)?.blur();
     tour.open();
   });
+  $('help-about').addEventListener('click', () => {
+    popovers[0]();
+    (document.activeElement as HTMLElement | null)?.blur();
+    $('help').classList.add('is-shut'); // or the hover peek keeps it over the page
+    setAbout(true);
+  });
+  $('help').addEventListener('pointerleave', () => $('help').classList.remove('is-shut'));
+  $('btn-help').addEventListener('pointerdown', () => $('help').classList.remove('is-shut'));
 
   const dark = $('dark-mode');
   dark.setAttribute('aria-checked', String(getTheme() === 'dark'));
@@ -1879,7 +1905,7 @@ function init(): void {
     const target = e.target as HTMLElement;
     const typing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
     const onControl = target.tagName === 'BUTTON' || target.getAttribute('role') === 'slider';
-    if (e.code === 'Space' && !typing && !onControl) {
+    if (e.code === 'Space' && !typing && !onControl && !reading) {
       e.preventDefault();
       void setPlaying(!playing());
     }

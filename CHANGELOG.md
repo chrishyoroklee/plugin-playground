@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **New**: an About tab beside Learn, Effect and Instrument: what we believe and who we
+  are, with a button back to making a plugin. On a phone it is under Help, as About us.
 - **Changed**: the site is at <https://pluginsplayground.com/>. The old address sends you there.
 - **Changed**: the name is now Plugins Playground: the site, the installers, the app (Plugins
   Playground.app or .exe), the runtime, and the maker a DAW lists the plugins under. On

@@ -33,6 +33,7 @@
           <button id="mode-learn" type="button" role="tab" aria-selected="false" title="Short lessons on how effects and synths work, each ending with a plugin you made">Learn</button>
           <button id="mode-effect" type="button" role="tab" aria-selected="true" title="An audio effect: it changes the sound of a track">Effect</button>
           <button id="mode-instrument" type="button" role="tab" aria-selected="false" title="A MIDI instrument: a synth you play with notes">Instrument</button>
+          <button id="mode-about" type="button" role="tab" aria-selected="false" aria-controls="about" title="Who we are and why we make this">About</button>
         </div>
         <!-- The mark: a plug with a play button on it. It takes the device's accent colour. -->
         <div class="brand-wrap">
@@ -59,6 +60,8 @@
                 <li><b>Every dial is a parameter.</b> Automate it, map it, save it with your project.</li>
               </ol>
               <button id="btn-tour" class="btn tour-again" type="button">Show the quick tour</button>
+              <!-- Phones have no room for the About tab, so it is here instead. -->
+              <button id="help-about" class="btn tour-again help-about" type="button">About us</button>
               <details class="help-more">
                 <summary>How close is it to Max?</summary>
                 <p>What you hear is checked against Max itself: the filter, the distortions, the delay, the flanger and the reverb match a Max 9 render to the last bit. The chorus and tremolo differ only in where their sweep starts, and the crusher at low rates in which samples it holds.</p>
@@ -347,6 +350,20 @@
           </div>
 
         </section>
+      </main>
+
+      <!-- About: in place of the layout while its tab is chosen (body.is-about). -->
+      <main id="about" class="about" role="tabpanel" aria-labelledby="mode-about" hidden>
+        <div class="about-page">
+          <h1>Every music maker should be able to make their own plugins.</h1>
+          <p class="about-lead">We believe every music maker should have the power to create and change their own audio plugins and VSTs. When the tools bend to the idea, more music gets made.</p>
+          <h2>Who we are</h2>
+          <p>A small team of musicians and developers. We build Plugins Playground so that making an effect or a synth feels like making music, not like writing code. It is free and runs in your browser.</p>
+          <div class="about-actions">
+            <button id="about-start" class="chunky primary" type="button">Make a plugin</button>
+            <a class="chunky ghost" href="https://github.com/chrishyoroklee/plugin-playground/issues/new?template=problem.yml" target="_blank" rel="noopener">Tell us what you think</a>
+          </div>
+        </div>
       </main>
 
       <aside id="drawer" class="drawer" aria-label="Generated Python" aria-hidden="true">
