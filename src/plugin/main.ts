@@ -1732,8 +1732,6 @@ function init(): void {
   $('mode-instrument').addEventListener('click', () => { setAbout(false); void setKind('instrument'); });
   $('mode-learn').addEventListener('click', () => { setAbout(false); startLearning(); });
   $('mode-about').addEventListener('click', () => setAbout(true));
-  $('about-start').addEventListener('click', () => { setAbout(false); void setKind('effect'); });
-
   // Playing an instrument: the phrase the play button loops, a MIDI keyboard, and A S D F.
   const phrase = $<HTMLSelectElement>('phrase');
   for (const p of PHRASES) phrase.append(Object.assign(document.createElement('option'), { value: p.id, textContent: p.label }));
