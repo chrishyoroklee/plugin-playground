@@ -10,3 +10,8 @@ build
 # research written for planning, kept out of the repository
 reports/
 research_notes/
+
+# local settings, such as the Firebase key (.env.example shows what goes in them)
+.env
+.env.*
+!.env.example

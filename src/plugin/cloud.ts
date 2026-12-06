@@ -9,6 +9,9 @@
 //
 // firestore.rules lets a visitor read and write under their own uid and nowhere else.
 // The config below is not a secret: it names the project, and the rules guard the data.
+// The API key still comes from the build's environment (VITE_FIREBASE_API_KEY, see
+// .env.example) rather than the repository, so it can be rotated without a commit. A build
+// without it has no accounts: this module throws, and account.ts hides the account button.
 
 import { initializeApp } from 'firebase/app';
 import {
@@ -17,8 +20,11 @@ import {
 } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc } from 'firebase/firestore/lite';
 
+const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
+if (!apiKey) throw new Error('No VITE_FIREBASE_API_KEY in this build: accounts are off');
+
 const app = initializeApp({
-  apiKey: 'AIzaSyCezZtbttxUT-7QhwlLcTWW4Ng99wZ6EJ8',
+  apiKey,
   authDomain: 'pluginplayground-6dd67.firebaseapp.com',
   projectId: 'pluginplayground-6dd67',
   storageBucket: 'pluginplayground-6dd67.firebasestorage.app',
