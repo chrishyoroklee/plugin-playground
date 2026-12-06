@@ -30,6 +30,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # A repository secret (Settings > Secrets and variables > Actions). Without it
+          # the site is built and published without accounts.
+          VITE_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: site

@@ -94,6 +94,14 @@ pip install public/py/maxpylang-*.whl pytest numpy
 pytest tests       # the generator, and the C++ compiled from its patches
 ```
 
+Accounts need the Firebase web API key at build time. Copy `.env.example` to `.env` and
+put the key in `VITE_FIREBASE_API_KEY` (`.env` is ignored by git). Without it the page
+works as before, with no account button. CI reads it from the repository secret
+`FIREBASE_API_KEY` (Settings > Secrets and variables > Actions), for the deploy and the
+site check. The key ends up in the built page, as every Firebase web key does: what
+protects accounts is `firestore.rules` and the key's restrictions in Google Cloud (only
+this site's domains, only the Firebase APIs), not keeping it out of sight.
+
 Install maxpylang from the wheel in `public/py`, as above. It is the build the page
 itself loads; the 0.1.1 on PyPI is older and cannot build these devices.
 

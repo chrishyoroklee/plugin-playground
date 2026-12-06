@@ -35,6 +35,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # A repository secret (Settings > Secrets and variables > Actions). Without it
+          # the site is built and published without accounts.
+          VITE_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
       - run: npx playwright install --with-deps chromium
       - run: node scripts/sitecheck.mjs --quick
       # What it saw, to look at when something failed: a picture at each stage and the report.
